@@ -119,6 +119,15 @@ function solve(p: Pose, plant: number) {
  * The rider: layered SVG cut-out art (riderArt.ts) in the given overlay <svg>, posed per frame. Positions are CSS px
  * in the viewport, `scale` is px per rig unit (motion.skater.hero / rail).
  */
+/** setAttribute only when the value changed: this runs every frame, and an identical write still invalidates style */
+function attr(el: Element, name: string, v: string) {
+  const e = el as unknown as Record<string, string>,
+    k = "_" + name;
+  if (e[k] === v) return;
+  e[k] = v;
+  el.setAttribute(name, v);
+}
+
 export function createSkater(svg: SVGSVGElement) {
   const S = motion.skater;
   const NS = "http://www.w3.org/2000/svg";
@@ -160,6 +169,7 @@ export function createSkater(svg: SVGSVGElement) {
     front = 0,
     isFront: boolean | null = null,
     pitch = 0,
+    owLast = "",
     detail: boolean | null = null;
 
   function apply(p: Pose, plant: number) {
@@ -173,8 +183,9 @@ export function createSkater(svg: SVGSVGElement) {
     // facing us: features slide to the middle of the face, the far eye grows to match it
     front = clamp(p.front);
     const dx = clamp((p.yaw + 0.55) * 4.5, -3.5, 2.5) - 4.6 * front;
-    feat.setAttribute("transform", `translate(${dx.toFixed(2)} 0)`);
-    farEye.setAttribute(
+    attr(feat, "transform", `translate(${dx.toFixed(2)} 0)`);
+    attr(
+      farEye,
       "transform",
       `translate(22.6 9.2) scale(${(1 + 0.18 * front).toFixed(3)} ${(1 + 0.05 * front).toFixed(3)}) translate(-22.6 -9.2)`,
     );
@@ -202,7 +213,7 @@ export function createSkater(svg: SVGSVGElement) {
       const a = snap ? 1 : damp(L.eyeRate, dt);
       e.x = lerp(e.x, tx, a);
       e.y = lerp(e.y, ty, a);
-      e.el.setAttribute("transform", `translate(${e.x.toFixed(2)} ${e.y.toFixed(2)})`);
+      attr(e.el, "transform", `translate(${e.x.toFixed(2)} ${e.y.toFixed(2)})`);
     }
     let aim = 0;
     const m = px != null ? spineEl.getScreenCTM() : null;
@@ -231,7 +242,8 @@ export function createSkater(svg: SVGSVGElement) {
     const k = scale / 100,
       pv = S.flipPivot * scale;
     const deg = (a: number) => ((a * 180) / Math.PI).toFixed(3);
-    rider.setAttribute(
+    attr(
+      rider,
       "transform",
       `translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${deg(roll)}) scale(${facing.toFixed(4)} 1) ` +
         `translate(0 ${(-pv).toFixed(2)}) rotate(${deg(-flip)}) translate(0 ${pv.toFixed(2)}) scale(${k.toFixed(4)})`,
@@ -244,7 +256,8 @@ export function createSkater(svg: SVGSVGElement) {
     }
     // outlines ~3px at 500px tall, never under 1px; small sizes drop the fine detail (stitches, laces, prints)
     const px = Math.max(1, (3 * S.height * scale) / 500);
-    rider.style.setProperty("--ow", `${(px / k).toFixed(3)}px`);
+    const ow = `${(px / k).toFixed(3)}px`;
+    if (ow !== owLast) rider.style.setProperty("--ow", (owLast = ow));
     if (scale >= S.detailFrom !== detail) rider.classList.toggle("lod", !(detail = scale >= S.detailFrom));
   }
 

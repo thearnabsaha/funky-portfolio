@@ -1,4 +1,5 @@
 import { site } from "@/config/site";
+import Bulbs from "./Bulbs";
 import ContactForm from "./ContactForm";
 import CopyButton from "./CopyButton";
 import LocalTime from "./LocalTime";
@@ -48,11 +49,7 @@ export default function Finish() {
                 <i />
               </div>
               <div className={s.board}>
-                <div className={s.bulbs} aria-hidden="true">
-                  {Array.from({ length: 16 }, (_, i) => (
-                    <i key={i} />
-                  ))}
-                </div>
+                <Bulbs />
 
                 <div className={s.reach}>
                   <h3 className={s.tagHead}>{c.reachTitle} →</h3>

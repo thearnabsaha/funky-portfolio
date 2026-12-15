@@ -39,6 +39,7 @@ export function createFx(canvas: HTMLCanvasElement) {
   const ctx = canvas.getContext("2d")!;
   let parts: Particle[] = [];
   let skid: { x0: number; x1: number; y: number; age: number } | null = null;
+  let dirty = false;
 
   function resize() {
     const d = Math.min(window.devicePixelRatio, 2);
@@ -132,7 +133,18 @@ export function createFx(canvas: HTMLCanvasElement) {
       }
       parts.push({ k: "ring", x, y, life: 0, max: 0.45 });
     },
+    /** true while anything is on screen (the engine can idle when it is not) */
+    active: () => parts.length > 0 || skid !== null,
     draw(dt: number) {
+      // an empty overlay is left alone: clearing a full-screen canvas every frame re-uploads it to the GPU
+      if (!parts.length && !skid) {
+        if (dirty) {
+          ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+          dirty = false;
+        }
+        return;
+      }
+      dirty = true;
       ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
       ctx.lineCap = "round";
       if (skid) {

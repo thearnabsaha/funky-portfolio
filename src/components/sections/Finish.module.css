@@ -207,6 +207,15 @@
 .bulbs i:nth-child(even)::after {
   animation-delay: 0.8s;
 }
+/* the chase only runs while the board is on screen (Bulbs.tsx sets data-live): off-screen it kept 32 layers animating */
+.bulbs i::before,
+.bulbs i::after {
+  animation-play-state: paused;
+}
+.bulbs[data-live] i::before,
+.bulbs[data-live] i::after {
+  animation-play-state: running;
+}
 @keyframes glow {
   50% {
     opacity: 0;

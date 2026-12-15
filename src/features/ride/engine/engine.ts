@@ -12,9 +12,25 @@ import type { RideContext, RideElements } from "./types";
 
 const flag = (el: Element, name: string, on: boolean) => {
   const e = el as HTMLElement;
+  // the frame loop calls this for every checkpoint every frame: writing an unchanged attribute still invalidates style
+  if ((e.dataset[name] !== undefined) === on) return;
   if (on) e.dataset[name] = "";
   else delete e.dataset[name];
 };
+
+/** the frame loop writes the same values most frames; each helper skips a write that would change nothing */
+const written = new WeakMap<object, Record<string, string>>();
+const memo = (el: object, key: string, v: string) => {
+  let m = written.get(el);
+  if (!m) written.set(el, (m = {}));
+  if (m[key] === v) return false;
+  m[key] = v;
+  return true;
+};
+const setStyle = (el: HTMLElement, prop: string, v: string) =>
+  memo(el, "s:" + prop, v) && el.style.setProperty(prop, v);
+const setAttr = (el: Element, name: string, v: string) => memo(el, "a:" + name, v) && el.setAttribute(name, v);
+const setText = (el: Node, v: string) => memo(el, "t", v) && (el.textContent = v);
 
 /** Boots the whole ride. Returns a cleanup function. */
 export function startRide(els: RideElements): () => void {
@@ -227,10 +243,32 @@ export function startRide(els: RideElements): () => void {
     return idx;
   };
 
+  /* When nothing is moving the frame loop drops to ~30fps (~20fps on a touch phone): the skater's idle nod is the only
+   * animation then, and every full frame costs style, paint and a compositor commit on a phone. Any scroll, touch,
+   * stunt, particle or drag wakes it straight back up to every frame. */
+  const coarse = window.matchMedia("(pointer: coarse)").matches;
+  const idleGap = coarse ? 50 : 33;
+  let lastMove = 0;
   function frame(now: number) {
+    ctx.lenis?.raf(now);
+    const yNow = ctx.lenis?.scroll ?? window.scrollY;
+    if (Math.abs(yNow - prevY) > 0.3 || ctx.lenis?.isScrolling) lastMove = now;
+    const idle =
+      now - lastMove > 400 &&
+      !intro.running &&
+      !fx.active() &&
+      !rail.state.drag &&
+      !rail.state.jump &&
+      !stunt.state.locked &&
+      (stunt.state.mode === "hero" || stunt.state.mode === "rail") &&
+      now > cheerUntil &&
+      !(mouse.on && mouse.armed);
+    if (idle && now - last < idleGap) {
+      raf = requestAnimationFrame(frame);
+      return;
+    }
     const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
     last = now;
-    ctx.lenis?.raf(now);
 
     const w = window.innerWidth,
       h = window.innerHeight,
@@ -268,15 +306,15 @@ export function startRide(els: RideElements): () => void {
     /* rail UI */
     const { geo } = rail;
     const railOn = clamp((ts - 0.7) / 0.25);
-    els.rail.style.opacity = String(railOn);
+    setStyle(els.rail, "opacity", String(railOn));
     const live = railOn > 0.9;
     flag(els.rail, "live", live);
     flag(els.thumb, "live", live);
-    els.fill.style.setProperty("--fill", pr * geo.length + "px");
+    setStyle(els.fill, "--fill", (pr * geo.length).toFixed(1) + "px");
     const pct = Math.round(p * 100);
-    els.pct.textContent = String(pct);
-    els.thumb.setAttribute("aria-valuenow", String(pct));
-    els.thumb.setAttribute("aria-valuetext", `${cur.title}, ${pct}%`);
+    setText(els.pct, String(pct));
+    setAttr(els.thumb, "aria-valuenow", String(pct));
+    setAttr(els.thumb, "aria-valuetext", `${cur.title}, ${pct}%`);
     rail.cps.forEach((c) => {
       flag(c.li, "hit", p >= c.p - 0.003);
       flag(c.li, "cur", c === cur);
@@ -291,29 +329,37 @@ export function startRide(els: RideElements): () => void {
 
     const Sr = small ? S.rail.mobile : S.rail.desktop;
     const riderLen = S.height * Sr;
-    const T = els.thumb.style;
+    const T = els.thumb;
     if (flat) {
-      T.transform = `translate(${railX - 22}px, ${railY - riderLen - 10}px)`;
-      T.width = "44px";
-      T.height = riderLen + 18 + "px";
+      setStyle(T, "transform", `translate(${(railX - 22).toFixed(1)}px, ${(railY - riderLen - 10).toFixed(1)}px)`);
+      setStyle(T, "width", "44px");
+      setStyle(T, "height", (riderLen + 18).toFixed(1) + "px");
     } else {
-      T.transform = `translate(${railX - 14}px, ${railY - 28}px)`;
-      T.width = riderLen + 26 + "px";
-      T.height = "";
+      setStyle(T, "transform", `translate(${(railX - 14).toFixed(1)}px, ${(railY - 28).toFixed(1)}px)`);
+      setStyle(T, "width", (riderLen + 26).toFixed(1) + "px");
+      setStyle(T, "height", "");
     }
     const drag = rail.state.drag;
     const showBubble = !!drag || els.thumb.matches(":hover") || document.activeElement === els.thumb;
     flag(els.bubble, "show", live && showBubble);
     if (showBubble) {
-      els.bubble.textContent = `${cur.title} · ${pct}%`;
+      setText(els.bubble, `${cur.title} · ${pct}%`);
       const bw = els.bubble.offsetWidth;
-      els.bubble.style.transform = flat
-        ? `translate(${clamp(railX - bw / 2, 8, w - bw - 8)}px, ${railY - riderLen - 40}px)`
-        : `translate(${railX - bw - 22}px, ${railY - 13}px)`;
+      setStyle(
+        els.bubble,
+        "transform",
+        flat
+          ? `translate(${clamp(railX - bw / 2, 8, w - bw - 8).toFixed(1)}px, ${(railY - riderLen - 40).toFixed(1)}px)`
+          : `translate(${(railX - bw - 22).toFixed(1)}px, ${(railY - 13).toFixed(1)}px)`,
+      );
     }
     if (live && !hintAt) hintAt = now;
     flag(els.hint, "show", live && !rail.state.used && now - hintAt < motion.rail.hintFor && !small);
-    els.hint.style.transform = `translate(${railX - 110}px, ${railY + 22}px) rotate(-6deg)`;
+    setStyle(
+      els.hint,
+      "transform",
+      `translate(${(railX - 110).toFixed(1)}px, ${(railY + 22).toFixed(1)}px) rotate(-6deg)`,
+    );
 
     /* speed lines */
     const SL = motion.speedLines;
