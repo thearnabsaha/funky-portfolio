@@ -505,10 +505,10 @@ a.card:focus-visible {
 }
 .art small {
   display: block;
-  font: 700 clamp(7px, 3.2cqi, 10px) / 1.15 var(--font-mono, monospace);
+  font: 700 clamp(8.5px, 4.6cqi, 12px) / 1.15 var(--font-mono, monospace);
   text-align: center;
   text-transform: uppercase;
   letter-spacing: 0.02em;
-  margin-top: 4px;
-  padding: 0 4px;
+  margin-top: 2px;
+  padding: 0 4px 4px;
 }

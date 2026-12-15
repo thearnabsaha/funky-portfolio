@@ -87,7 +87,7 @@ export default function Card({ cert: c, number }: { cert: Certificate; number: s
           >
             {c.art}
           </span>
-          {c.full && <small>{c.full}</small>}
+          {c.full && <small>{c.full.replace(/^(AWS Certified |Microsoft Certified: )/, "")}</small>}
         </div>
         <p className={s.move}>
           <b>{c.move}</b>
