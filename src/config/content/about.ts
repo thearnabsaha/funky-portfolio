@@ -1,6 +1,8 @@
 /**
  * "My story": the personal extra below Contact. Edit the text here.
  * GUESS lines are my wording around facts you gave me (move to Berlin on a Chancenkarte, the four hobbies): check them.
+ * Books verified: Lord of the Mysteries (Cuttlefish That Loves Diving, animated series exists), Letters to Milena (Franz Kafka),
+ * Protocols: An Operating Manual for the Human Body (Andrew Huberman, Simon & Schuster).
  */
 export const about = {
   tape: "Extra",
@@ -20,10 +22,23 @@ export const about = {
     { icon: "🏃", label: "Marathon running" },
     { icon: "📚", label: "Reading books" },
   ],
-  /** the book card: replace the title (and add an author) when you want it shown */
-  book: {
-    label: "Last read",
-    title: "[book title]",
-    author: "",
-  },
+  /** the "Recently read" list, newest first: edit titles, authors and notes here */
+  booksTitle: "Recently read",
+  books: [
+    {
+      title: "Lord of the Mysteries",
+      author: "Cuttlefish That Loves Diving",
+      note: "A Chinese web novel. It also has an animated series.",
+    },
+    {
+      title: "Letters to Milena",
+      author: "Franz Kafka",
+      note: "",
+    },
+    {
+      title: "Protocols: An Operating Manual for the Human Body",
+      author: "Andrew Huberman",
+      note: "From the host of the Huberman Lab podcast.",
+    },
+  ],
 };

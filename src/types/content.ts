@@ -129,6 +129,8 @@ export interface Project {
   page?: string;
   /** one or two sentences for the popup (defaults to nothing) */
   summary?: string;
+  /** Why I needed it, first person (popup) */
+  why?: string;
   /** key features listed in the popup */
   features?: string[];
   /** shown instead of "Private repo" when there is no code link, e.g. "Internal PwC project" */

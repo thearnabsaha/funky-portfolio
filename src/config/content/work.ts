@@ -12,8 +12,12 @@ export interface CaseStudy {
   year: string;
   summary: string;
   stack: string[];
+  /** Why I needed it (first person) */
+  why: string[];
   origin: string[];
   features: string[];
+  /** how it is built, for the richest page */
+  architecture?: { title: string; text: string }[];
   problems: { title: string; text: string }[];
   learned: string[];
   live?: { url: string; note?: string };
@@ -37,7 +41,10 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: "finance-pro",
     name: "Finance Pro",
-    tagline: "Every rupee, every euro, one quiet ledger.",
+    tagline: "Every rupee and every euro, in one place.",
+    why: [
+      "I track my balances in India and in Germany, across my Indian bank accounts and my German accounts. I needed all of them together in one place, in rupees and in euros, instead of switching between apps and a spreadsheet.",
+    ],
     kind: "Personal finance PWA",
     year: "2026",
     summary:
@@ -62,7 +69,7 @@ export const caseStudies: CaseStudy[] = [
       "Every amount in both rupees and euros. Each entry converts at the ECB rate of its own date; balances use today's rate.",
       "Reminders for loan EMIs, card bills, low balances and budgets at 90% or more.",
       'Installable PWA with an offline page, a bottom tab bar on phones and an "update available" prompt after each deploy.',
-      "MCP server so AI apps (Claude, ChatGPT, Cursor and others) can read and write the ledger. It supports OAuth 2.1 for hosted apps and a bearer key for scripts.",
+      "MCP server so AI apps (Claude, ChatGPT, Cursor and others) can read and write my data. It supports OAuth 2.1 for hosted apps and a bearer key for scripts.",
       "Login with a signed session cookie and rate-limited attempts; CSV export; a public landing page that uses made-up sample numbers.",
     ],
     problems: [
@@ -93,18 +100,145 @@ export const caseStudies: CaseStudy[] = [
       url: "https://finance-pro-vert.vercel.app",
       note: "The landing page is public; the app itself needs my login.",
     },
-    shots: [
-      { src: "/work/finance-pro-1.webp", alt: "Finance Pro landing page on a phone, with the sample data label" },
-    ],
+    shots: [],
     deck: {
-      problem: "My money tracker was a Google Sheet: slow, and hard to connect to anything else.",
+      problem: "My balances are spread across Indian and German accounts, and a Google Sheet was slow and hard to connect to anything.",
       built: "A Next.js PWA on Neon Postgres, in rupees and euros, with an MCP server.",
       art: "monitor",
       lines: ["FINANCE", "PRO"],
       colors: { bg: "acid", title: "ink", shadow: "pink", band: "ink", bandText: "paper" },
       meta: "2026",
       category: "Personal finance",
-      result: { value: "₹ + €", unit: "One ledger in two currencies, backed by Postgres" },
+      result: { value: "₹ + €", unit: "My balances in India and Germany, together in one place" },
+    },
+  },
+  {
+    slug: "fortis",
+    name: "Fortis",
+    tagline: "Every lift, itemised.",
+    kind: "Gym tracker PWA · my best project",
+    year: "2026",
+    summary:
+      "My gym and training log, modelled on Strong. I tap in my sets, it suggests my next weight, and every session prints like a receipt. It works on my iPhone, offline, and through my AI assistant.",
+    why: [
+      "I'm a gym freak and a marathon runner, and I wanted one place to log my lifts and my training. The apps I tried either did too little or were not mine to change, so I built the one I wanted and kept improving it until I used it every day.",
+    ],
+    stack: [
+      "Next.js 16 (App Router)",
+      "React 19",
+      "TypeScript",
+      "Tailwind CSS 4",
+      "shadcn/ui",
+      "Drizzle ORM",
+      "Neon Postgres",
+      "Better Auth",
+      "MCP server (mcp-handler)",
+      "IndexedDB offline queue",
+      "Service worker (PWA)",
+      "Web Push + Vercel Workflow",
+      "Recharts",
+      "Vercel",
+    ],
+    origin: [
+      "I wanted the Strong workout tracker as an app I own: the same fast feel, built with Next.js and shadcn in my own design style, hosted free on Vercel and committed to GitHub.",
+      "I asked for it as a PWA with an MCP server, so my fitness assistant could log workouts and read my progress. The first version went into GitHub on 25 October 2026 as Lift Receipt.",
+      "On 26 October I renamed it Fortis, from a shortlist of Latin and Greek names. In the weeks after that it grew from a logger into a full training app: routines you can share, a muscle map, a progression engine, imports from other apps and push reminders. The repo has about 75 commits.",
+    ],
+    features: [
+      "Workout logging with weight, reps and optional RPE, set types (warm-up, normal, drop, failure), tick to complete, a Previous column, supersets, notes, a live timer and a screen wake lock.",
+      "Autofill that carries the last weight forward, add-set that copies the previous set, swipe to delete a set with undo, and replacing an exercise mid-workout.",
+      "171 built-in exercises plus my own, with search, muscle and equipment filters and favourites that sort first.",
+      "A line-drawing demo for each exercise and two or three form videos per built-in exercise (YouTube Shorts first), loaded only when I tap play.",
+      "Routines in folders, started in one tap, plus a public share link anyone can open and import as a copy.",
+      "History as a list or a calendar with volume shading and weekly streaks, and receipt-style session pages with PR badges.",
+      "A muscle map of the front and back of the body for the last 7, 30 or 90 days, by sets or volume.",
+      "Progress charts (best estimated 1RM, max weight, volume), a personal-records page, measurements with charts, and plate and 1RM calculators.",
+      "A progression engine that suggests my next weight (double or linear progression, deloads, plate rounding), with a dismissable chip when I start.",
+      "Import from Strong, Hevy and FitNotes with a preview and de-duplication, CSV export, and a JSON backup and restore.",
+      "kg or lb, a per-user time zone, and light and dark themes.",
+      "Installable PWA with iPhone launch screens, sounds and haptics that never interrupt my music, home-screen shortcuts, and an offline queue that syncs when the signal is back.",
+      "A reminder when I forget to finish a workout, sent as a web push.",
+      "An MCP server with 37 tools and two prompts: log and read workouts, routines and records, get coaching context and progression, a weekly summary and a training calendar.",
+    ],
+    architecture: [
+      {
+        title: "App and data",
+        text: "Next.js 16 on the App Router with React 19. Server actions and route handlers talk to Neon Postgres through Drizzle ORM, with migrations in the repo. Weights are stored in kilograms and converted to the user's unit at the edges.",
+      },
+      {
+        title: "Auth",
+        text: "Better Auth with email or username sign-in. The MCP endpoint uses separate API keys that I create in Settings.",
+      },
+      {
+        title: "Two front doors",
+        text: "The same services sit behind the screens and behind /api/mcp (Streamable HTTP, bearer key), so my AI assistant and I use one set of rules. Anyone can use Fortis fully without an assistant.",
+      },
+      {
+        title: "Offline first",
+        text: "A service worker caches the shell and static assets, with a version bump and an update prompt on each release. Finished workouts go into an IndexedDB queue and sync when the connection returns. A workout the server rejects stays open with an Open to fix prompt instead of being lost.",
+      },
+      {
+        title: "Reminders",
+        text: "Idle-workout reminders use web push, a Vercel Workflow timer per workout and a daily cron sweep as a backstop.",
+      },
+      {
+        title: "Tests",
+        text: "109 unit tests run with tsx --test: progression, personal records, imports, time zones, the calendar, backups and an audit of how sets are counted.",
+      },
+    ],
+    problems: [
+      {
+        title: "Silent miscounting",
+        text: "A custom bodyweight squat left the muscle map empty because its muscle was set to Other. Instead of patching one exercise I audited how everything is counted and fixed 10 bugs: bodyweight workouts showing 0 kg, bodyweight PRs hidden by weighted sets, calendar shading by kilograms, ranges cutting off the oldest day, and dates in UTC instead of my local day.",
+      },
+      {
+        title: "It only worked through my AI",
+        text: "At first some things, like measurements, only worked through the assistant. I checked every MCP tool, table and route against the screens, found five real gaps (editing measurements, editing custom exercises, account settings, number validation and a settings race) and closed them, so anyone can use Fortis without an assistant.",
+      },
+      {
+        title: "Slow on a phone",
+        text: "Tab changes felt slow. I added loading skeletons, prefetching, lazy-loaded charts, a navigation preload in the service worker and moved background syncs out of server actions, until navigation felt instant.",
+      },
+      {
+        title: "iPhone PWA details",
+        text: "Safe areas, a tab bar that sits flush with the bottom, launch screens, and sound that paused my music when the app opened. I moved audio to an ambient session that never interrupts other apps.",
+      },
+      {
+        title: "Small things that break a workout",
+        text: "Bad number input losing a workout, undo restoring the wrong sets, a lone superset, kg to lb rounding, a comma decimal like 102,5 breaking the calculators and absurd weights getting saved. Each one got a fix and a test.",
+      },
+      {
+        title: "Borrowed artwork and data",
+        text: "The muscle map reuses MIT-licensed path data from MuscleMap, and the exercise drawings are Everkinetic (CC BY-SA 4.0). I credit both and removed what I could not license.",
+      },
+      {
+        title: "Honest comparison",
+        text: "Hevy and Strong are still ahead overall, with Apple Watch apps and Apple Health sync. Fortis is a PWA, so it has neither. What it has is exactly the features I use, and an AI assistant that can work with my data.",
+      },
+    ],
+    learned: [
+      "Interaction details are the product: carrying the last weight forward, sounds, swipe to delete and instant tabs are why it feels right.",
+      "When you find one bug, audit the whole area. One bad muscle map led to ten counting fixes.",
+      "Store data in one unit and convert at the edges; every unit bug I had came from mixing them.",
+      "Offline first matters in a gym with a bad signal, and a rejected save must never lose the workout.",
+      "If an AI and a person both use an app, give them the same rules and the same screens.",
+      "Check the licence before reusing someone's drawings or data.",
+    ],
+    live: { url: "https://lift-receipt.vercel.app" },
+    repo: "https://github.com/thearnabsaha/lift-receipt",
+    shots: [
+      { src: "/work/fortis-1.webp", alt: "Fortis landing page on a phone: Every lift, itemised." },
+      { src: "/work/fortis-2.webp", alt: "Fortis landing page: features and a sample session receipt" },
+    ],
+    deck: {
+      problem: "I'm a gym freak and a marathon runner and wanted one place for my lifts and training.",
+      built: "A PWA gym log with offline logging, routines, charts, a muscle map and an MCP coach.",
+      art: "upload",
+      lines: ["FORTIS"],
+      colors: { bg: "pink", title: "ink", shadow: "acid", band: "ink", bandText: "paper" },
+      meta: "2026",
+      category: "Fitness",
+      result: { value: "37 MCP tools", unit: "171 exercises, offline logging and an AI coach, all in one app" },
     },
   },
   {
@@ -112,6 +246,10 @@ export const caseStudies: CaseStudy[] = [
     name: "LifeOS",
     tagline: "One line. Every hour.",
     kind: "Daily time log, offline-first PWA",
+    why: [
+      "I didn't know where my time was going. I would start my day, finish my day, get the work I wanted done, and still not remember what I had actually done.",
+      "So I built LifeOS and connected it to Muse, my AI assistant, over MCP. Now Muse checks in with me every hour, asks what I did, and logs it for me.",
+    ],
     year: "2026",
     summary:
       "A 24-slot log for my day. I write what I did each hour, and it adds up on a clean daily receipt so I can see where the time goes.",
@@ -137,7 +275,7 @@ export const caseStudies: CaseStudy[] = [
       "Offline-first: edits save to local storage instantly and sync to the database five seconds after I stop typing. If I close the app mid-edit, a keepalive request still sends the changes.",
       "Installable on the iPhone home screen, with an app icon, launch screens and an animated splash.",
       "Light, dark and system themes, and a CSV export.",
-      "An MCP server with per-user API keys (stored as SHA-256 hashes), so an AI assistant can read a day, fill slots and get a daily summary.",
+      "An MCP server with per-user API keys (stored as SHA-256 hashes), so an AI assistant can read a day, fill slots and get a daily summary. Muse uses it to check in every hour and log what I did.",
       "A public landing page with a live 24-hour ring.",
     ],
     problems: [
@@ -167,8 +305,8 @@ export const caseStudies: CaseStudy[] = [
     repo: "https://github.com/thearnabsaha/lifeos",
     shots: [{ src: "/work/lifeos-1.webp", alt: "LifeOS landing page on a phone: One line. Every hour." }],
     deck: {
-      problem: "I wanted to see where my hours actually go.",
-      built: "A 24-slot daily log that saves offline first and syncs in the background.",
+      problem: "I didn't know where my time was going, and by evening I could not remember what I had done.",
+      built: "A 24-slot daily log that saves offline first, and an MCP link so Muse asks me every hour and logs the answer.",
       art: "stream",
       lines: ["LIFE", "OS"],
       colors: { bg: "cyan", title: "ink", shadow: "pink", band: "ink", bandText: "paper" },
@@ -178,93 +316,14 @@ export const caseStudies: CaseStudy[] = [
     },
   },
   {
-    slug: "fortis",
-    name: "Fortis",
-    tagline: "Every lift, itemised.",
-    kind: "Gym tracker PWA (repo: lift-receipt)",
-    year: "2026",
-    summary:
-      "A fast, no-nonsense gym log modelled on Strong. I tap in my sets, get my next weight suggested, and every session prints like a receipt. It works on my iPhone, offline, or through my AI.",
-    stack: [
-      "Next.js 16",
-      "React 19",
-      "Tailwind CSS 4",
-      "shadcn/ui",
-      "Drizzle ORM",
-      "Neon Postgres",
-      "Better Auth",
-      "MCP server (mcp-handler)",
-      "IndexedDB offline queue",
-      "Service worker",
-    ],
-    origin: [
-      "I wanted the Strong workout tracker as an app I own: the same feel, built with Next.js and shadcn in my own design style, hosted free on Vercel and committed to GitHub.",
-      "I asked for it as a PWA, with an MCP server so my fitness bot could log workouts and read my progress.",
-      "It was first called Lift Receipt. Later I asked for a Greek or Latin name, picked from a list of suggestions, and renamed everything to Fortis.",
-    ],
-    features: [
-      "Workout logging with weight, reps and RPE, set types, previous-set column, supersets, a live timer and a rest timer that starts when a set is done.",
-      "A library of 171 built-in exercises plus custom ones, with favourites, search, muscle and equipment filters, and demo videos.",
-      "Routines in folders, and a public share link that someone else can import.",
-      "History as a list or a calendar with streaks, receipt-style session pages with PR badges, and a muscle map of what I trained.",
-      "Progress charts, measurements, a plate calculator and a 1RM calculator.",
-      "Suggested next weights, a PR history page, CSV import from Strong, Hevy and FitNotes, and export.",
-      "Installable PWA with an offline queue that syncs when the signal is back, and an MCP server with coaching tools.",
-    ],
-    problems: [
-      {
-        title: "Small things that break a workout",
-        text: "I hit a bug where changing everything below a set did not work, an old workout I could not delete, a workout that kept running until I removed it, and no sound when a set was done. I wrote them down and fixed them one by one.",
-      },
-      {
-        title: "Opening the app paused my music",
-        text: "The app grabbed audio when it opened and paused YouTube Music. I reported it and it was fixed.",
-      },
-      {
-        title: "Slow on a phone",
-        text: "Tapping a nav item felt slow, and at one point the whole app was slow enough that I stopped everything to fix it.",
-      },
-      {
-        title: "It only worked through my bot",
-        text: "At first some actions, like adding measurements, only worked through the AI. I changed it so anyone can use Fortis fully without an assistant.",
-      },
-      {
-        title: "Not better than everyone",
-        text: "My honest comparison: Hevy and Strong are still ahead overall, with Apple Watch apps and Apple Health sync. Fortis is a PWA, so it has neither.",
-      },
-      {
-        title: "Borrowed artwork",
-        text: "The muscle map reuses MIT-licensed path data from MuscleMap via openGym. I credit it in a NOTICE file and use no openGym visual media.",
-      },
-    ],
-    learned: [
-      "A clone teaches you how much small interaction detail makes an app feel right: carrying the last weight forward, sounds, swipe to delete.",
-      "Offline-first matters in a gym with bad signal.",
-      "Check the licence before you reuse someone's drawings or data.",
-    ],
-    live: { url: "https://lift-receipt.vercel.app" },
-    repo: "https://github.com/thearnabsaha/lift-receipt",
-    shots: [
-      { src: "/work/fortis-1.webp", alt: "Fortis landing page on a phone: Every lift, itemised." },
-      { src: "/work/fortis-2.webp", alt: "Fortis landing page: features and a sample session receipt" },
-    ],
-    deck: {
-      problem: "I wanted Strong-style logging as an app I own.",
-      built: "A PWA gym log with an offline queue, routines, charts and an MCP coach.",
-      art: "upload",
-      lines: ["FORTIS"],
-      colors: { bg: "pink", title: "ink", shadow: "acid", band: "ink", bandText: "paper" },
-      meta: "2026",
-      category: "Fitness",
-      result: { value: "171", unit: "Built-in exercises, offline logging and an MCP coach" },
-    },
-  },
-  {
     slug: "klick",
     name: "Klick",
     tagline: "German that finally clicks.",
     kind: "German vocabulary game, mobile-first PWA (repo: match-pairs)",
     year: "2026",
+    why: [
+      "I was learning German and kept forgetting words. I wanted active recall, the way Anki cards work, with me being asked instead of just re-reading a list. So I built Klick.",
+    ],
     summary:
       "My own German vocabulary, played as games: matching pairs, der/die/das, and typing. A heat system pulls the words I keep missing back to the front until they stick.",
     stack: [
@@ -327,7 +386,7 @@ export const caseStudies: CaseStudy[] = [
       { src: "/work/klick-2.webp", alt: "Klick landing page: how it works in three steps" },
     ],
     deck: {
-      problem: "I wanted to drill my own German words, not someone else's lessons.",
+      problem: "I was learning German and kept forgetting words, and wanted active recall like Anki cards.",
       built: "Three games driven by a heat score, plus an MCP server my German bot uses to add words.",
       art: "lyrics",
       lines: ["KLICK"],
@@ -355,6 +414,7 @@ export const featuredProjects: Project[] = caseStudies.map((c) => ({
   result: c.deck.result,
   stack: c.stack.slice(0, 6),
   summary: c.summary,
+  why: c.why.join(" "),
   features: c.features.slice(0, 4),
   live: c.live?.url,
   repo: c.repo,

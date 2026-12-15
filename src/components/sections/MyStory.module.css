@@ -52,37 +52,51 @@
   transform: rotate(1.2deg);
   background: var(--acid);
 }
+.books {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 14px;
+}
 .book {
   display: flex;
   align-items: stretch;
   background: #f7f6f1;
   border: 3px solid var(--ink);
-  box-shadow: 6px 6px 0 var(--ink);
-  max-width: 420px;
+  box-shadow: 5px 5px 0 var(--ink);
+  max-width: 460px;
+}
+.book:nth-child(3n + 1) .spine {
+  background: var(--pink);
+}
+.book:nth-child(3n + 2) .spine {
+  background: var(--acid);
+}
+.book:nth-child(3n) .spine {
+  background: var(--cyan, #7df9ff);
 }
 .spine {
   flex: none;
-  width: 22px;
-  background: var(--pink);
+  width: 20px;
   border-right: 3px solid var(--ink);
 }
 .book > div {
   display: grid;
-  gap: 4px;
-  padding: 14px 16px;
-}
-.book small {
-  font: 600 11px/1 var(--font-mono);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--muted);
+  gap: 3px;
+  padding: 12px 14px;
+  min-width: 0;
 }
 .book b {
-  font: 400 clamp(20px, 5.5vw, 26px)/1.1 var(--font-display);
+  font: 400 clamp(17px, 4.8vw, 21px)/1.15 var(--font-display);
   overflow-wrap: anywhere;
 }
 .book span:not(.spine) {
-  font-size: 14px;
+  font: 600 13px/1.3 var(--font-mono);
+}
+.book small {
+  font-size: 13px;
+  line-height: 1.4;
   color: var(--muted);
 }
 @media (min-width: 900px) {
