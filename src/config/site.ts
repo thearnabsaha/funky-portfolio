@@ -68,7 +68,6 @@ export const site: SiteConfig = {
     { kind: "x", label: "X", handle: "@TheArnabSaha", href: "https://x.com/TheArnabSaha" },
   ],
   resume: { title: "Résumé", href: "/Arnab_Saha_Lebenslauf.pdf", label: "PDF · Lebenslauf" },
-  footnote: "Every graphic on this page is drawn in code, designed by Arnab Saha.",
 };
 
 export const publications: Publication[] = [];

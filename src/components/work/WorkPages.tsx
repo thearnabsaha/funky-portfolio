@@ -39,7 +39,6 @@ export function WorkIndex() {
             </li>
           ))}
         </ul>
-        <p className={s.credit}>{site.footnote}</p>
       </div>
     </main>
   );
@@ -152,7 +151,6 @@ export function CaseStudyPage({ c }: { c: CaseStudy }) {
             </a>
           )}
         </nav>
-        <p className={s.credit}>{site.footnote}</p>
       </div>
     </main>
   );

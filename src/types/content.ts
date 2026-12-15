@@ -81,7 +81,6 @@ export interface SiteConfig {
   };
   socials: Social[];
   resume: { title: string; href: string; label: string };
-  footnote: string;
 }
 
 export interface Checkpoint {

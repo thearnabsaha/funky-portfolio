@@ -26,7 +26,6 @@ export default function Finish() {
         <div className={`wrap ${s.headRow}`}>
           <p className={s.pitch}>{c.pitch}</p>
           <p className={s.foot}>
-            {site.footnote}
             {/* the year of the build, so a redeploy keeps it current */}
             <small className={s.copyright}>
               © {new Date().getFullYear()} {site.name.full}
