@@ -172,6 +172,12 @@ export function CaseStudyPage({ c }: { c: CaseStudy }) {
               {next.name}
             </Link>
           )}
+          {!next && (
+            <Link href="/work/awt/">
+              <small>Next →</small>
+              AWT
+            </Link>
+          )}
         </nav>
       </div>
     </main>

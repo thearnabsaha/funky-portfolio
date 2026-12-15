@@ -15,6 +15,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly" as const,
       priority: 0.8,
     })),
+    { url: site.url + "/work/awt/", lastModified: now, changeFrequency: "monthly" as const, priority: 0.8 },
     ...certStories.map((c) => ({
       url: site.url + "/certs/" + c.slug + "/",
       lastModified: now,
