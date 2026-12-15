@@ -166,6 +166,8 @@ export type CardType = "ai" | "ops" | "be";
 
 export interface Certificate {
   name: string;
+  /** the full official title, shown as a tooltip when `name` is a shortened form */
+  full?: string;
   /** the issuer's mark beside its name (config/issuerLogos.ts) */
   logo?: IssuerLogo;
   type: CardType;

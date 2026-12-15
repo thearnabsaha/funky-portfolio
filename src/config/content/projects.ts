@@ -15,7 +15,10 @@ export const projects: Project[] = [
     problem: "Autonomous coding agents run untrusted code and burn tokens on long histories.",
     built:
       "An agent harness with a tool-calling loop, a bubblewrap sandbox with no network, an allow-list guardrail, and context engineering (sliding window, step summaries, SQLite memory).",
-    result: { value: "0.49x tokens", unit: "Compaction halved prompt tokens on 22 SWE-bench Lite tasks (95% CI 0.36–0.68), resolve rate 41% vs 50%, not significant" },
+    result: {
+      value: "0.49x tokens",
+      unit: "Compaction halved prompt tokens on 22 SWE-bench Lite tasks (95% CI 0.36–0.68), resolve rate 41% vs 50%, not significant",
+    },
     stack: ["Python", "bubblewrap", "SQLite FTS5", "pytest", "NVIDIA NIM API"],
   },
   {
@@ -43,7 +46,10 @@ export const projects: Project[] = [
     problem: "LLM agents can be hijacked through the tools they call, and it is hard to measure which defences work.",
     built:
       "4 MCP servers, 82 harmless attacks (tool-description poisoning, shadowing, rug pulls, injected output, exfiltration), 32 benign tasks and a six-layer guardrail proxy.",
-    result: { value: "46% → 0%", unit: "Hijack rate of a 30B model across 72 trials, at a cost of 9–16% benign false positives" },
+    result: {
+      value: "46% → 0%",
+      unit: "Hijack rate of a 30B model across 72 trials, at a cost of 9–16% benign false positives",
+    },
     stack: ["Python", "MCP SDK", "Ollama", "NVIDIA NIM API", "pytest"],
   },
   {

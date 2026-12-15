@@ -159,6 +159,8 @@
   gap: 6px;
 }
 .top h3 {
+  min-width: 0;
+  overflow-wrap: anywhere;
   font: 800 13px/1.15 var(--font-body);
   font-stretch: 90%;
 }
@@ -176,7 +178,7 @@
   display: grid;
   place-items: center;
   font: 400 38px/1 var(--font-display);
-  min-height: 84px;
+  min-height: 40px;
   position: relative;
   overflow: hidden;
 }
@@ -226,12 +228,13 @@
 /* the issuer, a size up from the rest of the footer, with its mark (~14px) in its own colours */
 .issuer {
   font-size: 11px;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
 }
 .issuer svg {
-  width: 1.3em;
-  height: 1.3em;
   margin-right: 0.4em;
-  vertical-align: -0.3em;
+  flex: none;
 }
 
 .card::after {

@@ -7,8 +7,15 @@ import { issuerLogos, type LogoArt } from "@/config/issuerLogos";
 
 /** an issuer's mark in its own colours: filled shapes, and lines for the parts drawn as outlines */
 function Logo({ art }: { art: LogoArt }) {
+  const [, , vw, vh] = art.viewBox.split(" ").map(Number);
+  const h = art.size ?? 1.3;
   return (
-    <svg viewBox={art.viewBox} aria-hidden="true" focusable="false">
+    <svg
+      viewBox={art.viewBox}
+      aria-hidden="true"
+      focusable="false"
+      style={{ height: `${h}em`, width: `${(h * vw) / vh}em` }}
+    >
       {/* a fixed list (a shape can repeat, e.g. a fill and its outline), so the index is the key */}
       {art.parts.map((p, i) => (
         <path
@@ -66,7 +73,7 @@ export default function Card({ cert: c, number }: { cert: Certificate; number: s
     >
       <div className={s.in}>
         <header className={s.top}>
-          <h3>{c.name}</h3>
+          <h3 title={c.full ?? c.name}>{c.name}</h3>
           <span>{c.hours ?? c.type.toUpperCase()}</span>
         </header>
         <div className={s.art} aria-hidden="true">

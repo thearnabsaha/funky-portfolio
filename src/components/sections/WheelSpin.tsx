@@ -203,7 +203,9 @@ export default function WheelSpin({
 
     const onHover = (e: PointerEvent) => {
       const li = (e.target as Element).closest("li");
-      if (!li || li.contains(e.relatedTarget as Node | null)) return; // only when entering a new wheel
+      // hover: only when entering a new wheel. Touch has no hover: its tap (pointerdown) flicks the wheel instead
+      if (!li || (e.type === "pointerover" && e.pointerType === "touch") || li.contains(e.relatedTarget as Node | null))
+        return;
       const g = li.querySelector<SVGGElement>("[data-spin]");
       const w = g && wheels.find((x) => x.el === g);
       if (w) {
@@ -213,6 +215,8 @@ export default function WheelSpin({
       }
     };
     root.addEventListener("pointerover", onHover);
+    const onTap = (e: PointerEvent) => e.pointerType === "touch" && onHover(e);
+    root.addEventListener("pointerdown", onTap);
 
     // a row scrolled sideways: content moving left rolls the wheels counter-clockwise, 360° per circumference
     const rowX = new WeakMap<Element, { x: number; t: number }>();
@@ -244,6 +248,7 @@ export default function WheelSpin({
       io.disconnect();
       window.removeEventListener("scroll", onScroll);
       root.removeEventListener("pointerover", onHover);
+      root.removeEventListener("pointerdown", onTap);
       root.removeEventListener("scroll", onRowScroll, { capture: true });
       sizer.disconnect();
     };

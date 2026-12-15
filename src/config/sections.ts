@@ -7,7 +7,12 @@ import type { Checkpoint } from "@/types/content";
  */
 export const checkpoints: Checkpoint[] = [
   { id: "start", title: "Start", alias: "start" },
-  { id: "experience", title: "Experience", alias: "run log", blurb: "Two years at PwC shipping enterprise platforms, then the degree that got me there." },
+  {
+    id: "experience",
+    title: "Experience",
+    alias: "run log",
+    blurb: "Two years at PwC shipping enterprise platforms, then the degree that got me there.",
+  },
   {
     id: "projects",
     title: "Projects",
