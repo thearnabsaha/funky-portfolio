@@ -46,27 +46,46 @@ export default function ContactForm() {
     if (new FormData(form).get("company")) return; // honeypot: a bot filled the hidden field
 
     const subject = F.subject.replace("{name}", values.name.trim());
-    if (!F.web3formsKey) {
+    const mailto = () => {
       const body = `${values.message.trim()}\n\n${values.name.trim()} · ${values.email.trim()}`;
-      window.location.href = `mailto:${site.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      return `mailto:${site.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    };
+    if (!F.web3formsKey && !F.formsubmitTo) {
+      window.location.href = mailto();
       setStatus({ text: F.opening, tone: "ok" });
       return;
     }
     setBusy(true);
     setStatus({ text: F.sending, tone: "ok" });
     try {
-      const res = await fetch(F.endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({ access_key: F.web3formsKey, subject, from_name: F.fromName, ...values }),
-      });
-      // Web3Forms answers { success, message }; only a success counts as sent
-      const out = (await res.json().catch(() => null)) as { success?: boolean } | null;
-      if (!res.ok || !out?.success) throw new Error(String(res.status));
+      // Web3Forms (with a key) or FormSubmit.co (no key): both mail the message to the owner with the visitor's
+      // address as reply-to, straight from the browser, so the static site needs no backend
+      const json = { "Content-Type": "application/json", Accept: "application/json" };
+      const res = await (F.web3formsKey
+        ? fetch(F.endpoint, {
+            method: "POST",
+            headers: json,
+            body: JSON.stringify({ access_key: F.web3formsKey, subject, from_name: F.fromName, ...values }),
+          })
+        : fetch(`https://formsubmit.co/ajax/${F.formsubmitTo}`, {
+            method: "POST",
+            headers: json,
+            body: JSON.stringify({
+              ...values,
+              _replyto: values.email.trim(),
+              _subject: subject,
+              _template: "table",
+              _captcha: "false",
+              _honey: "",
+            }),
+          }));
+      // both answer { success, message } (FormSubmit as the string "true"); only a success counts as sent
+      const out = (await res.json().catch(() => null)) as { success?: boolean | string } | null;
+      if (!res.ok || !(out?.success === true || out?.success === "true")) throw new Error(String(res.status));
       form.reset();
       setStatus({ text: F.sent, tone: "ok" });
     } catch {
-      setStatus({ text: `${F.failed} ${site.email}`, tone: "bad" });
+      setStatus({ text: F.failed, tone: "bad", mailto: mailto() });
     } finally {
       setBusy(false);
     }
@@ -116,6 +135,14 @@ export default function ContactForm() {
       <div className={s.formFoot}>
         <p className={s.status} data-tone={status?.tone} role="status" aria-live="polite">
           {status?.text}
+          {status?.mailto && (
+            <>
+              {" "}
+              <a href={status.mailto} style={{ textDecoration: "underline" }}>
+                {site.email}
+              </a>
+            </>
+          )}
         </p>
         <button className={s.send} type="submit" disabled={busy}>
           <ParkIcon name="send" />

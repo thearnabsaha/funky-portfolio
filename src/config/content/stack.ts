@@ -25,7 +25,7 @@ export const wheelGroups: WheelGroup[] = [
       { name: "Guardrails", duro: 92 },
       { name: "Evals", duro: 92 },
       { name: "Context eng.", duro: 92 },
-      { name: "Agent memory", duro: 92 },
+      { name: "Memory", duro: 92 },
       { name: "LangGraph", duro: 84 },
       { name: "LangChain", duro: 84 },
       { name: "Bedrock", duro: 84 },
