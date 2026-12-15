@@ -46,6 +46,7 @@ export const site: SiteConfig = {
     form: {
       title: "Send a message",
       web3formsKey: process.env.NEXT_PUBLIC_WEB3FORMS_KEY || undefined,
+      formsubmitTo: email,
       endpoint: "https://api.web3forms.com/submit",
       fromName: "Funky Portfolio contact form",
       fields: {

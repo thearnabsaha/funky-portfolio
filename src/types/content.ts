@@ -26,6 +26,8 @@ export interface ContactForm {
    * Without one the form opens the visitor's email app with the message filled in.
    */
   web3formsKey?: string;
+  /** Free alternative without a key: FormSubmit.co emails the message to this address (needs a one-time activation) */
+  formsubmitTo?: string;
   /** the Web3Forms submit URL */
   endpoint: string;
   /** sender name on the emails Web3Forms sends you */

@@ -20,7 +20,7 @@ const valid: Record<Name, (v: string) => boolean> = {
 export default function ContactForm() {
   const F = site.contact.form;
   const [errors, setErrors] = useState<Partial<Record<Name, boolean>>>({});
-  const [status, setStatus] = useState<{ text: string; tone: "ok" | "bad" } | null>(null);
+  const [status, setStatus] = useState<{ text: string; tone: "ok" | "bad"; mailto?: string } | null>(null);
   const [busy, setBusy] = useState(false);
 
   const read = (form: HTMLFormElement) => {
