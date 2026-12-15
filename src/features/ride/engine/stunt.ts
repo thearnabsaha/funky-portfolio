@@ -47,6 +47,7 @@ export function createStunt(ctx: RideContext, rail: Rail, hooks: { finishIntro: 
     });
     lock(true);
   }
+  let glideRaf = 0;
   function glide(top: number, ms: number, done: () => void) {
     lock(true);
     s.gliding = true;
@@ -65,8 +66,17 @@ export function createStunt(ctx: RideContext, rail: Rail, hooks: { finishIntro: 
         onComplete: finish,
       });
     else {
-      window.scrollTo({ top: target, behavior: "instant" });
-      finish();
+      // native scrolling (touch phones run without Lenis): tween the scroll position ourselves
+      const from = window.scrollY,
+        t0 = performance.now();
+      const step = (now: number) => {
+        const k = clamp((now - t0) / Math.max(1, ms));
+        window.scrollTo(0, lerp(from, target, easeInOut(k)));
+        if (k < 1) glideRaf = requestAnimationFrame(step);
+        else finish();
+      };
+      cancelAnimationFrame(glideRaf);
+      glideRaf = requestAnimationFrame(step);
     }
   }
   const release = () => lock(false);
@@ -125,6 +135,7 @@ export function createStunt(ctx: RideContext, rail: Rail, hooks: { finishIntro: 
   }
 
   const off: (() => void)[] = [];
+  let setGuard: (on: boolean) => void = () => {};
   const listen = <K extends keyof WindowEventMap>(
     type: K,
     fn: (e: WindowEventMap[K]) => void,
@@ -155,27 +166,38 @@ export function createStunt(ctx: RideContext, rail: Rail, hooks: { finishIntro: 
       },
       { passive: true },
     );
-    listen(
-      "touchmove",
-      (e) => {
-        if (s.locked) {
-          e.preventDefault();
-          return;
-        }
-        if (ty === null || dragging()) return;
-        const d = ty - e.touches[0].clientY;
-        if (s.mode === "hero" && d > G.touchIntent) {
-          e.preventDefault();
-          ty = null;
-          goDown();
-        } else if (s.mode === "rail" && d < -G.touchIntent && atFirstSection()) {
-          e.preventDefault();
-          ty = null;
-          goHome();
-        }
-      },
-      { passive: false },
-    );
+    /* A touchmove listener that can preventDefault() makes the browser wait for the page's JS before it scrolls: on a
+     * phone that is the difference between smooth and glitchy. This one is only needed where a swipe can start the
+     * stunt (on the hero), hold the scroll while it plays, or pull back to the top (at the first section), so it is
+     * attached only there and the rest of the page scrolls natively. */
+    const onTouchMove = (e: TouchEvent) => {
+      if (document.documentElement.hasAttribute("data-modal")) return;
+      if (s.locked) {
+        e.preventDefault();
+        return;
+      }
+      if (ty === null || dragging()) return;
+      const d = ty - e.touches[0].clientY;
+      if (s.mode === "hero" && d > G.touchIntent) {
+        e.preventDefault();
+        ty = null;
+        goDown();
+      } else if (s.mode === "rail" && d < -G.touchIntent && atFirstSection()) {
+        e.preventDefault();
+        ty = null;
+        goHome();
+      }
+    };
+    const moveOpts = { passive: false } as const;
+    let guarding = false;
+    setGuard = (on: boolean) => {
+      if (on === guarding) return;
+      guarding = on;
+      if (on) window.addEventListener("touchmove", onTouchMove, moveOpts);
+      else window.removeEventListener("touchmove", onTouchMove);
+    };
+    setGuard(true);
+    off.push(() => setGuard(false));
     listen("keydown", (e) => {
       // typing in a form field (Home, Space, arrows) is text editing, never ride navigation
       if ((e.target as HTMLElement | null)?.closest?.("input, textarea, select, [contenteditable]")) return;
@@ -218,6 +240,8 @@ export function createStunt(ctx: RideContext, rail: Rail, hooks: { finishIntro: 
       s.t = y > h * 0.3 ? 1 : 0;
       return s.t;
     }
+    // the swipe guard is only needed on the hero, during a stunt/glide, or at the first section (see the listener above)
+    setGuard(s.locked || s.mode !== "rail" || y <= firstSection() + 120);
     if (s.mode === "toRail" || s.mode === "toHero") {
       s.el += dt * 1000 * s.speed;
       const k = clamp(s.el / s.dur);
@@ -245,6 +269,7 @@ export function createStunt(ctx: RideContext, rail: Rail, hooks: { finishIntro: 
     navigate,
     destroy: () => {
       off.forEach((f) => f());
+      cancelAnimationFrame(glideRaf);
       lock(false);
     },
   };

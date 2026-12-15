@@ -97,7 +97,9 @@ export function startRide(els: RideElements): () => void {
   const stunt = createStunt(ctx, rail, { finishIntro });
 
   /* ---------- smooth scroll ---------- */
-  if (!reduce) {
+  // Lenis adds non-passive touch listeners to the window, which stalls native scrolling on iOS; touch phones scroll natively
+  const touchPhone = window.matchMedia("(hover: none) and (pointer: coarse)").matches;
+  if (!reduce && !touchPhone) {
     ctx.lenis = new Lenis({
       autoRaf: false,
       lerp: motion.lenis.lerp,
