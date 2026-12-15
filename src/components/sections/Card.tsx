@@ -76,7 +76,11 @@ export default function Card({ cert: c, number }: { cert: Certificate; number: s
           <h3 title={c.full ?? c.name}>{c.name}</h3>
           <span>{c.hours ?? c.type.toUpperCase()}</span>
         </header>
-        <div className={s.art} aria-hidden="true">
+        <div
+          className={s.art}
+          aria-hidden="true"
+          style={{ fontSize: c.art.length > 8 ? 25 : c.art.length > 6 ? 31 : undefined }}
+        >
           {c.art}
         </div>
         <p className={s.move}>
