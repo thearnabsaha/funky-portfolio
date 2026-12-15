@@ -20,7 +20,7 @@ export const issuerLogos = {
     ],
   },
   aws: {
-    size: 1.9,
+    size: 2.4,
     viewBox: "0 0 304 182",
     parts: [
       {
