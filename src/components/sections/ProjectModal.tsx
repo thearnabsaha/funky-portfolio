@@ -111,6 +111,27 @@ export default function ProjectModal({ project: p, onClose }: { project: Project
           </section>
         )}
 
+        {p.quote && (
+          <blockquote className={s.quote}>
+            <p>{p.quote.text}</p>
+            {p.quote.note && <small>{p.quote.note}</small>}
+          </blockquote>
+        )}
+
+        {p.highlights && p.highlights.length > 0 && (
+          <section>
+            <h4>{labels.storyInShort}</h4>
+            <ol className={s.beats}>
+              {p.highlights.map((h) => (
+                <li key={h.label}>
+                  <b>{h.label}</b>
+                  {h.text}
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
+
         <dl className={s.story}>
           <dt>{labels.deckResult[0]}</dt>
           <dd>{p.problem}</dd>
@@ -159,14 +180,15 @@ export default function ProjectModal({ project: p, onClose }: { project: Project
           <a href={p.repo} target="_blank" rel="noopener">
             {labels.deckLinks.repo} ↗
           </a>
-        ) : (
+        ) : p.pageLabel ? null : (
           <span className={s.private}>{p.privateNote ?? labels.privateRepo}</span>
         )}
         {p.page && (
-          <Link className={s.case} href={p.page} onClick={goTo(p.page)}>
-            {labels.readCase} →
+          <Link className={s.case} href={p.page} onClick={goTo(p.page)} data-primary={p.pageLabel ? "" : undefined}>
+            {p.pageLabel ?? labels.readCase} →
           </Link>
         )}
+        {!p.repo && p.pageLabel && <span className={s.note}>{p.privateNote ?? labels.privateRepo}</span>}
       </footer>
     </dialog>,
     document.body,

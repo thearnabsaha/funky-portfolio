@@ -1,5 +1,6 @@
 import type { Project } from "@/types/content";
 import { featuredProjects } from "./work";
+import { awt, story } from "./story";
 
 /** The three research repos are private, so they have no code link. */
 export const projects: Project[] = [
@@ -63,8 +64,14 @@ export const projects: Project[] = [
     problem: "I was moving requests by hand between ServiceNow and Azure DevOps, so I built a small tool for myself that put both in one place.",
     built:
       "My manager saw it, I pitched it to a director, then to a partner and several directors, and it became an official project. I led it as team lead with two people, and my whole team uses it.",
-    result: { value: "Used by my whole team", unit: "Internal PwC platform, so no public link" },
-    privateNote: "Internal PwC project",
+    result: { value: "Used by my whole team", unit: "Internal PwC project, so no public link" },
+    privateNote: "Internal, no public link",
+    summary: awt.summary,
+    quote: { text: story.quote.text, note: story.quote.note },
+    highlights: awt.highlights,
+    features: awt.does,
+    page: "/work/" + awt.slug + "/",
+    pageLabel: "Read the full story",
     stack: ["React", "TypeScript", "Node.js", "PostgreSQL", "Prisma", "Azure Functions", "MCP"],
   },
 ];

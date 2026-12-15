@@ -134,6 +134,12 @@ export interface Project {
   features?: string[];
   /** shown instead of "Private repo" when there is no code link, e.g. "Internal PwC project" */
   privateNote?: string;
+  /** the story in short beats (popup) */
+  highlights?: { label: string; text: string }[];
+  /** a pull-quote shown in the popup */
+  quote?: { text: string; note?: string };
+  /** makes the page link a primary button with this label (default: "Read the full case study →") */
+  pageLabel?: string;
 }
 
 export interface DurometerTier {

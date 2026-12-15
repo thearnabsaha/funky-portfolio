@@ -73,6 +73,7 @@ export const labels = {
   deckLinks: { live: "Live", demo: "Demo", repo: "Code" },
   caseStudy: "Case study",
   certStory: "How I prepared",
+  storyInShort: "The story in short",
   whyINeededIt: "Why I needed it",
   keyFeatures: "Key features",
   stack: "Stack",

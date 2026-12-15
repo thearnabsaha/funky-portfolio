@@ -67,3 +67,41 @@ export const story = {
   /** extra story chapters Arnab adds later: same shape as the chapters above. Empty = nothing shown. */
   more: [] as StoryChapter[],
 };
+
+/**
+ * The AWT case study (page /work/awt/, deck and popup). Everything here restates the story above or the CV;
+ * no names of people and no numbers beyond the ones Arnab gave.
+ */
+export const awt = {
+  slug: "awt",
+  name: "AWT",
+  kind: "Internal PwC project · Aura Walkthrough",
+  tagline: "Before me, there was no AWT.",
+  summary:
+    "The tool I built for myself at PwC to stop moving requests by hand between ServiceNow and Azure DevOps. It became an official project, I led it as team lead, and my whole team uses it.",
+  /** one line per beat, for the popup */
+  highlights: [
+    { label: "The itch", text: "I was moving requests by hand between ServiceNow and Azure DevOps, so I built one place to check both." },
+    { label: "Someone noticed", text: "My manager saw me using it, liked how and why I built it, and told me to pitch it." },
+    {
+      label: "The pitch",
+      text: "A director sent me to the partner. I pitched to the partner and several directors, about six months into my career. It became an official project.",
+    },
+    { label: "It became real", text: "I became team lead, with two people working with me. My whole team uses it." },
+    { label: "My mistake", text: "I over-engineered it. My manager stopped me, and I cut it back to minimal engineering." },
+    { label: "Letting go", text: "When I left PwC, I did a proper knowledge transfer so it keeps running." },
+  ],
+  /** what it does (from the CV) */
+  does: [
+    "Turns ServiceNow requests (RITMs) into Azure DevOps work items (Product Backlog Items) automatically.",
+    "Keeps the two systems in sync, in both directions.",
+    "Handles approvals and team assignment, with a live status dashboard.",
+    "An AI assistant on LLMs and the Azure DevOps MCP server, with guardrails and evals.",
+  ],
+  learned: [
+    "Build what the job needs. I over-engineered it because I was nervous about the demo, and my manager was right: the bill would have skyrocketed. Minimal engineering did the job.",
+    "Hand over properly. I did a full knowledge transfer to the colleague who worked with me, so the tool keeps running without me.",
+    "Ownership is the part I loved: from me, by me, and everyone uses it.",
+    "You can make your own project. At PwC you usually find a client project; this time I created one, and it is what I am most proud of.",
+  ],
+};
