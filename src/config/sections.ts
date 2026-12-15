@@ -14,6 +14,12 @@ export const checkpoints: Checkpoint[] = [
     blurb: "Two years at PwC shipping enterprise platforms, then the degree that got me there.",
   },
   {
+    id: "story",
+    title: "Story",
+    alias: "the AWT story",
+    blurb: "The PwC project I'm proudest of: how it started, what I built and what changed.",
+  },
+  {
     id: "projects",
     title: "Projects",
     alias: "the decks",

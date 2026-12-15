@@ -1,4 +1,5 @@
 import Hero from "@/components/sections/Hero";
+import Story from "@/components/sections/Story";
 import Projects from "@/components/sections/Projects";
 import Stack from "@/components/sections/Stack";
 import Experience from "@/components/sections/Experience";
@@ -13,6 +14,7 @@ export default function Home() {
       <main id="main">
         <Hero />
         <Experience />
+        <Story />
         <Projects />
         <Stack />
         <Certificates />
