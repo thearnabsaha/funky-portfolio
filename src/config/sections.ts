@@ -37,6 +37,12 @@ export const checkpoints: Checkpoint[] = [
     alias: "card binder",
     blurb: "Six AWS and Azure certifications, one card each.",
   },
+  {
+    id: "x",
+    title: "On X",
+    alias: "in public",
+    blurb: "I post my learning and the tools I use on X, most of it as short videos.",
+  },
   { id: "contact", title: "Contact", alias: "finish line" },
 ];
 
