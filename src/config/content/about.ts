@@ -9,7 +9,7 @@ export const about = {
   title: "My story",
   alias: "off the board",
   paragraphs: [
-    "I grew up in India, studied computer science at IIEST Shibpur, and then spent two years at PwC building products for colleagues around the world.",
+    "I grew up in India, studied computer science at IIEST Shibpur, and then spent two and a half years at PwC building products for colleagues around the world.",
     // GUESS: "next chapter", "settling in", "learning German" (CV says German B1)
     "In December 2026 I moved to Berlin on a Chancenkarte to start the next chapter. I'm settling in, still learning German, and looking for the right team to build with.",
     // GUESS: the line about what the hobbies are for

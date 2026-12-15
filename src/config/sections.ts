@@ -11,7 +11,7 @@ export const checkpoints: Checkpoint[] = [
     id: "experience",
     title: "Experience",
     alias: "run log",
-    blurb: "Two years at PwC shipping enterprise platforms, then the degree that got me there.",
+    blurb: "Two and a half years at PwC shipping enterprise platforms, then the degree that got me there.",
   },
   {
     id: "story",

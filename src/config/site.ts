@@ -25,7 +25,7 @@ export const site: SiteConfig = {
   hero: {
     tags: ["Full-stack + AI", "Open to work", "AWS + Azure"],
     subheading:
-      "I build **production LLM agents**, **RAG systems** and **cloud-native web apps** on Azure and AWS. 2+ years at PwC, where I built products for **1,000+ PwC colleagues worldwide**. Now in Berlin.",
+      "I build **production LLM agents**, **RAG systems** and **cloud-native web apps** on Azure and AWS. 2.5 years at PwC, where I built products for **1,000+ PwC colleagues worldwide**. Now in Berlin.",
     scribble: "scroll to drop in ↓",
     ctas: [
       { label: "See my work", href: "/work/", primary: true },
