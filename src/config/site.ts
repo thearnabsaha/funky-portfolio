@@ -1,7 +1,7 @@
 import type { Publication, SiteConfig } from "@/types/content";
 
 /** Arnab Saha's content. Sources: CV (Lebenslauf, Dec 2026), github.com/thearnabsaha, Credly. */
-const url = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://funky-portfolio.vercel.app").replace(/\/$/, "");
+const url = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://funky-portfolio-six.vercel.app").replace(/\/$/, "");
 const email = "arnab.careersde@gmail.com";
 
 export const site: SiteConfig = {
