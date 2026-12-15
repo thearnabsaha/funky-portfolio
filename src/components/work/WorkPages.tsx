@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { caseStudies, type CaseStudy } from "@/config/content/work";
 import { site } from "@/config/site";
+import { labels } from "@/config/sections";
 import s from "./Work.module.css";
 
 const num = (i: number) => String(i + 1).padStart(2, "0") + " / " + String(caseStudies.length).padStart(2, "0");
@@ -73,7 +74,7 @@ export function CaseStudyPage({ c }: { c: CaseStudy }) {
             )}
             {c.repo ? (
               <a className={s.btn} href={c.repo} target="_blank" rel="noopener">
-                GitHub repo ↗
+                Code ↗
               </a>
             ) : (
               <span className={s.badge}>Private repo</span>
@@ -94,6 +95,12 @@ export function CaseStudyPage({ c }: { c: CaseStudy }) {
         )}
 
         <div className={s.grid}>
+          <section className={[s.card, s.wide, s.why].join(" ")}>
+            <h2>{labels.whyINeededIt}</h2>
+            {c.why.map((p) => (
+              <p key={p}>{p}</p>
+            ))}
+          </section>
           <section className={s.card}>
             <h2>Tech stack</h2>
             <ul className={s.chips}>
@@ -127,6 +134,19 @@ export function CaseStudyPage({ c }: { c: CaseStudy }) {
               ))}
             </ul>
           </section>
+          {c.architecture && (
+            <section className={[s.card, s.wide].join(" ")}>
+              <h2>How it is built</h2>
+              <ul className={s.problems}>
+                {c.architecture.map((p) => (
+                  <li key={p.title}>
+                    <b>{p.title}</b>
+                    {p.text}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
           <section className={[s.card, s.wide].join(" ")}>
             <h2>What I learned</h2>
             <ul>

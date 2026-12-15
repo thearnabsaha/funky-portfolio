@@ -96,6 +96,7 @@ export const caseStudies: CaseStudy[] = [
       "Fixed positions and safe areas have to be checked on a real iPhone, not only in a desktop browser.",
       "For anything with money in it, keep secrets out of the code and keep tokens hashed.",
     ],
+    repo: "https://github.com/thearnabsaha/finance-pro",
     live: {
       url: "https://finance-pro-vert.vercel.app",
       note: "The landing page is public; the app itself needs my login.",

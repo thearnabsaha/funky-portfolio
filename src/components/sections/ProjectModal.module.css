@@ -153,6 +153,19 @@
   margin-bottom: 4px;
   text-wrap: balance;
 }
+.why {
+  border: 3px solid var(--ink);
+  background: var(--acid);
+  padding: 14px;
+  box-shadow: 4px 4px 0 var(--ink);
+}
+.why h4 {
+  background: var(--white);
+}
+.why p {
+  font-size: 15px;
+  line-height: 1.5;
+}
 .features {
   list-style: none;
   padding: 0;

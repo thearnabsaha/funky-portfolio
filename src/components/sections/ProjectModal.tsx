@@ -74,6 +74,13 @@ export default function ProjectModal({ project: p, onClose }: { project: Project
         <p className={s.tag}>{p.tag}</p>
         {p.summary && <p className={s.summary}>{p.summary}</p>}
 
+        {p.why && (
+          <section className={s.why}>
+            <h4>{labels.whyINeededIt}</h4>
+            <p>{p.why}</p>
+          </section>
+        )}
+
         <dl className={s.story}>
           <dt>{labels.deckResult[0]}</dt>
           <dd>{p.problem}</dd>

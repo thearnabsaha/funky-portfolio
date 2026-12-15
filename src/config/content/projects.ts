@@ -1,9 +1,7 @@
 import type { Project } from "@/types/content";
 import { featuredProjects } from "./work";
 
-const gh = (repo: string) => `https://github.com/thearnabsaha/${repo}`;
-
-/** Repos of the three research projects are private, so they have no code link. */
+/** The three research repos are private, so they have no code link. */
 export const projects: Project[] = [
   ...featuredProjects,
   {

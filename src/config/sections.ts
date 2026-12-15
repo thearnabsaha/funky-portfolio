@@ -72,6 +72,7 @@ export const labels = {
   /** deck back-side links */
   deckLinks: { live: "Live", demo: "Demo", repo: "Code" },
   caseStudy: "Case study",
+  whyINeededIt: "Why I needed it",
   keyFeatures: "Key features",
   stack: "Stack",
   privateRepo: "Private repo",

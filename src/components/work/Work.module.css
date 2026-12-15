@@ -252,3 +252,13 @@
   letter-spacing: 0.04em;
   border-bottom: 3px solid var(--pink);
 }
+
+.card.why {
+  background: var(--acid);
+}
+.card.why h2 {
+  background: var(--white);
+  display: inline-block;
+  padding: 4px 8px 3px;
+  border: 2px solid var(--ink);
+}
