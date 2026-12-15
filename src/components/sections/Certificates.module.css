@@ -178,6 +178,9 @@
   display: grid;
   place-items: center;
   font: 400 38px/1 var(--font-display);
+  container-type: inline-size;
+  white-space: pre-line;
+  text-align: center;
   min-height: 40px;
   position: relative;
   overflow: hidden;

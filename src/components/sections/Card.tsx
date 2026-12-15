@@ -76,12 +76,15 @@ export default function Card({ cert: c, number }: { cert: Certificate; number: s
           <h3 title={c.full ?? c.name}>{c.name}</h3>
           <span>{c.hours ?? c.type.toUpperCase()}</span>
         </header>
-        <div
-          className={s.art}
-          aria-hidden="true"
-          style={{ fontSize: c.art.length > 8 ? 25 : c.art.length > 6 ? 31 : undefined }}
-        >
-          {c.art}
+        <div className={s.art} aria-hidden="true">
+          {/* sized to the card: the longest line fills the width (the art box is a size container), up to 38px, or 24px on two lines */}
+          <span
+            style={{
+              fontSize: "min(" + (c.art.includes("\n") ? 24 : 38) + "px, calc(100cqi / " + Math.max(...c.art.split("\n").map((l) => l.length)) * 0.85 + "))",
+            }}
+          >
+            {c.art}
+          </span>
         </div>
         <p className={s.move}>
           <b>{c.move}</b>
