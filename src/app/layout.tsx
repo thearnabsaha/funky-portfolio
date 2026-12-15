@@ -16,12 +16,14 @@ const plexMono = IBM_Plex_Mono({
   subsets: ["latin"],
   variable: "--font-plex-mono",
   display: "swap",
+  preload: false,
 });
 const marker = Permanent_Marker({
   weight: "400",
   subsets: ["latin"],
   variable: "--font-permanent-marker",
   display: "swap",
+  preload: false,
 });
 
 const title = `${site.name.full} — ${site.role}`;

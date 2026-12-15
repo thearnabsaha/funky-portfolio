@@ -90,7 +90,7 @@ export function CaseStudyPage({ c }: { c: CaseStudy }) {
             {c.shots.map((x) => (
               <figure key={x.src} className={s.shot}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={x.src} alt={x.alt} width={520} height={1013} loading="lazy" decoding="async" />
+                <img src={x.src} alt={x.alt} width={520} height={1013} fetchPriority="low" decoding="async" />
               </figure>
             ))}
           </div>

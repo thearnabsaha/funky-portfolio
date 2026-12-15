@@ -25,7 +25,7 @@ function Learn({ p }: { p: XPost }) {
       <a href={p.url} target="_blank" rel="noopener" aria-label={`${xCopy.watch}: ${p.title}`}>
         <span className={s.thumb}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={p.thumb} alt="" width={640} height={360} loading="lazy" decoding="async" />
+          <img src={p.thumb} alt="" width={640} height={360} fetchPriority="low" decoding="async" />
           <span className={s.play} aria-hidden="true">
             ▶
           </span>
