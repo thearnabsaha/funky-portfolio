@@ -179,3 +179,17 @@
     gap: 28px;
   }
 }
+
+.tag {
+  display: inline-block;
+  align-self: flex-start;
+  font: 700 11px/1 var(--font-mono, monospace);
+  font-style: normal;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  background: var(--acid);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  padding: 4px 6px 3px;
+  margin-bottom: 6px;
+}

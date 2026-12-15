@@ -72,6 +72,7 @@ export default function XPosts() {
                 {b.posts.map((p) => (
                   <li key={p.id}>
                     <a href={p.url} target="_blank" rel="noopener">
+                      {p.tag && <em className={s.tag}>{p.tag}</em>}
                       <b>{p.title}</b>
                       <span>{p.text}</span>
                       <span className={s.meta}>

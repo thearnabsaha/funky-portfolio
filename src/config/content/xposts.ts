@@ -12,6 +12,8 @@ export interface XPost {
   date: string;
   title: string;
   text: string;
+  /** a small label on the card, e.g. Hackathon */
+  tag?: string;
   /** thumbnail in /public/x */
   thumb?: string;
 }
@@ -54,11 +56,11 @@ export const learning: XPost[] = [
     text: "Started learning system design: the basic jargon (HLD, LLD) and the overall picture, then wrote my notes up as a Medium article.",
   },
   {
-    id: "2072600940285436249",
-    date: "2 Jul 2026",
-    views: 8690,
-    title: "Day 1/180: the deep dive begins",
-    text: "Timelapses are back: a new 180 days on GenAI, system design and cloud.",
+    id: "2018382192150523921",
+    date: "2 Feb 2026",
+    views: 8306,
+    title: "Day 141/180: DevOps revision",
+    text: "Revised DevOps concepts and autoscaling groups, and read up on the next AWS exams.",
   },
 ].map((p) => ({ ...p, url: url(p.id), thumb: `/x/${p.id}.webp` }));
 
@@ -79,18 +81,27 @@ export const brands: Brand[] = [
     mark: { bg: "#111111", fg: "#ffffff" },
     posts: [
       {
+        id: "2057187609965945087",
+        date: "20 May 2026",
+        views: 38530,
+        tag: "Hackathon",
+        title: "MoinMoin, a German exam-prep app",
+        text: "Built for Runable's mobile app challenge: grammar practice, A1 to B1 exam mode and Goethe-style sections. My pinned post.",
+      },
+      {
+        id: "2053369105126941007",
+        date: "10 May 2026",
+        views: 6600,
+        tag: "Hackathon",
+        title: "A homeopathy app, built with my dad",
+        text: "My father is a homeopathy doctor and tested it on real patients. A two-day Runable challenge that became father-son bonding.",
+      },
+      {
         id: "2083796944502378649",
         date: "2 Aug 2026",
         views: 1484,
         title: "Meet by Runable",
         text: "A meeting bot that connects to your calendar, joins Meet, Zoom and Teams, and records the whole meeting.",
-      },
-      {
-        id: "2086111915588366345",
-        date: "8 Aug 2026",
-        views: 1370,
-        title: "Seedance 2.5 on Runable",
-        text: "Playing with Seedance 2.5 on Runable: the quality is wild.",
       },
       {
         id: "2085263307758551172",
