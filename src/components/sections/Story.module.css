@@ -86,3 +86,32 @@
     padding: 38px 24px 24px;
   }
 }
+
+.quote {
+  grid-column: 1 / -1;
+  background: var(--ink);
+  color: var(--paper);
+  border: 3px solid var(--ink);
+  box-shadow: 6px 6px 0 var(--pink);
+  padding: 26px 18px 22px;
+  transform: rotate(-0.8deg);
+}
+.quote blockquote {
+  margin: 0;
+  font: 400 clamp(30px, 8.5vw, 64px) / 1 var(--font-display);
+  color: var(--acid);
+  overflow-wrap: anywhere;
+}
+.quote span {
+  display: block;
+  margin-top: 12px;
+  font: 600 12px/1.3 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.lesson {
+  background: var(--acid);
+}
+.lesson b {
+  background: var(--white);
+}

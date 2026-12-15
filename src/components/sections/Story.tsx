@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { story } from "@/config/content/story";
 import Section from "./Section";
 import s from "./Story.module.css";
@@ -18,12 +19,23 @@ export default function Story() {
         </div>
         <ol className={s.chapters}>
           {chapters.map((c, i) => (
-            <li key={c.label} className={s.card} data-n={String(i + 1).padStart(2, "0")}>
-              <h3>{c.label}</h3>
-              {c.text.map((p) => (
-                <p key={p}>{rich(p)}</p>
-              ))}
-            </li>
+            <Fragment key={c.label}>
+              {i === story.quote.after && (
+                <li className={s.quote}>
+                  <blockquote>{story.quote.text}</blockquote>
+                  <span>{story.quote.note}</span>
+                </li>
+              )}
+              <li
+                className={c.tone === "lesson" ? s.card + " " + s.lesson : s.card}
+                data-n={String(i + 1).padStart(2, "0")}
+              >
+                <h3>{c.label}</h3>
+                {c.text.map((p) => (
+                  <p key={p}>{rich(p)}</p>
+                ))}
+              </li>
+            </Fragment>
           ))}
           <li className={`${s.card} ${s.stack}`} data-n="★">
             <h3>{story.stackLabel}</h3>

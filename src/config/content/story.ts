@@ -1,46 +1,67 @@
 /**
- * The AWT story (PwC). One place to edit: change the text, add chapters to `chapters` or paragraphs to `more`.
- * Facts come from the CV (Lebenslauf, Dec 2026). Lines marked GUESS are my wording around the CV facts: check them.
+ * The AWT story (PwC), in Arnab's own words (told 15 Dec 2026). One place to edit: change the beats, the quote or the stack.
+ * Facts come from him and the CV (Lebenslauf, Dec 2026). No names of managers, directors or partners, and no numbers
+ * beyond the ones he gave (about six months in, two people on the team).
  */
 export interface StoryChapter {
   /** small mono label above the text */
   label: string;
   /** one or more paragraphs; **bold** is supported */
   text: string[];
+  /** a highlighted beat, drawn in the acid colour (the mistake and lesson) */
+  tone?: "lesson";
 }
 
 export const story = {
   /** big word in the section */
   name: "AWT",
   /** sticker line under the name */
-  kicker: "Workflow automation platform with an AI assistant · PwC",
+  kicker: "From a tool for myself to an official PwC project",
   /** the order the chapters are shown in */
   chapters: [
     {
-      label: "The problem",
+      label: "The itch",
       text: [
-        // CV: "Replaced manual hand-offs between ServiceNow (RITM requests) and Azure DevOps (Product Backlog Items)"
-        "Requests came in through **ServiceNow** (RITMs) while the teams planned and shipped in **Azure DevOps** (Product Backlog Items). Someone had to carry every request from one to the other by hand.",
-        // GUESS: the consequences below are my reading of "manual hand-offs", not a CV line
-        "Manual hand-offs are slow, easy to get wrong, and nobody could see the real status in one place.",
+        "At PwC I was moving requests by hand between **ServiceNow** and **Azure DevOps**, over and over. So I built a small tool just for myself that put both in one place, and I could check everything at a glance.",
       ],
     },
     {
-      label: "What I built",
+      label: "Someone noticed",
       text: [
-        "I designed **AWT**: microservices on both REST APIs that create work items automatically, keep the two systems in sync in both directions, handle approvals and team assignment, and show a live status dashboard.",
-        "Sync runs on a schedule on **Azure Functions**, with secure authentication, logging and error handling.",
-        "Then I added an **AI assistant** on LLMs and the **Azure DevOps MCP server**. You ask in plain language about work items, owners and status, and context engineering passes it only the data that matters. I hardened it with guardrails and evals against real work item data.",
+        "One day my manager saw me using it and asked, \"What is this?\" I told her how I designed it and why. She liked it and said: pitch it to the director.",
       ],
     },
     {
-      label: "Impact",
+      label: "The pitch",
       text: [
-        // GUESS: the CV gives no numbers for AWT, so this describes the change, not a metric
-        "The manual copy-and-paste between the two tools is gone: requests turn into work items on their own and stay in sync. The status dashboard and the assistant answer the \"where is this?\" questions without anyone opening the backlog.",
+        "The director loved it and sent me to the partner. So I pitched to the partner and several directors, all together. I was about six months into my career and honestly nervous.",
+        "They all appreciated it, and they made it an **official project**.",
+      ],
+    },
+    {
+      label: "It became real",
+      text: [
+        "I became the **team lead**, with two people working with me, and all the ownership and responsibility was mine. My child project. Now my whole team uses it, requests keep coming (improve this, improve that), and I keep improving it.",
+        "At PwC you usually have to find yourself a client project. This time I made my own. I was on NGA, a big client project, at the same time, but AWT is what I'm most proud of.",
+      ],
+    },
+    {
+      label: "My mistake",
+      tone: "lesson",
+      text: [
+        "I **over-engineered** it. I was freaking out about demoing to partners and directors, so I kept adding things until it was complicated.",
+        "My manager stopped me: you're over-engineering, and the bill will skyrocket. So I reverted and cut it down to **minimal engineering**. Lesson learned.",
+      ],
+    },
+    {
+      label: "Letting go",
+      text: [
+        "When I left PwC, I did a proper knowledge transfer to the colleague working with me, so it keeps running. Ownership is what I loved: from me, by me, and everyone uses it.",
       ],
     },
   ] satisfies StoryChapter[],
+  /** the pull-quote, shown after this many beats (4 = after "It became real") */
+  quote: { text: "Before me, there was no AWT.", note: "AWT stands for Aura Walkthrough.", after: 4 },
   stack: ["React.js", "TypeScript", "Node.js", "PostgreSQL", "Prisma ORM", "Azure Functions", "Azure DevOps MCP", "LLMs"],
   stackLabel: "Stack",
   /** extra story chapters Arnab adds later: same shape as the chapters above. Empty = nothing shown. */

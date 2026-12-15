@@ -17,7 +17,7 @@ export const checkpoints: Checkpoint[] = [
     id: "story",
     title: "Story",
     alias: "the AWT story",
-    blurb: "The PwC project I designed: the problem, what I built and what changed.",
+    blurb: "How a tool I built for myself became an official PwC project, and the mistake that taught me the most.",
   },
   {
     id: "projects",
