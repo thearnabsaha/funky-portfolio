@@ -81,6 +81,7 @@ export const projects: Project[] = [
     built:
       "Microservices on both REST APIs for automatic work item creation, bi-directional sync, approvals and a live status dashboard, plus an AI assistant on the Azure DevOps MCP server.",
     result: { value: "Zero hand-offs", unit: "Internal PwC platform, so no public link" },
+    privateNote: "Internal PwC project",
     stack: ["React", "TypeScript", "Node.js", "PostgreSQL", "Prisma", "Azure Functions", "MCP"],
   },
 ];

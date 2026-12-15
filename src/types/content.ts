@@ -125,8 +125,14 @@ export interface Project {
   demo?: string;
   /** source code */
   repo?: string;
-  /** case-study page on this site (shown first on the deck back) */
+  /** case-study page on this site (the popup links to it) */
   page?: string;
+  /** one or two sentences for the popup (defaults to nothing) */
+  summary?: string;
+  /** key features listed in the popup */
+  features?: string[];
+  /** shown instead of "Private repo" when there is no code link, e.g. "Internal PwC project" */
+  privateNote?: string;
 }
 
 export interface DurometerTier {
