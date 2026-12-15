@@ -69,7 +69,7 @@ export function llmsTxt() {
       .map((c) => c.title)
       .join(", ")}`,
     `- [Full profile for LLMs](${site.url}/llms-full.txt): every project, skill, role and certificate as markdown`,
-    `- [Résumé](${site.resume.href})`,
+    `- [Résumé](${new URL(site.resume.href, site.url).href})`,
     "",
     `## ${sec("experience").title}`,
     ...experience.map((e) => `- ${e.title}, ${e.org} (${e.from}${labels.rangeSeparator}${e.to ?? "present"})`),

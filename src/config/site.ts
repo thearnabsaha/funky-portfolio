@@ -67,7 +67,7 @@ export const site: SiteConfig = {
     { kind: "github", label: "GitHub", handle: "thearnabsaha", href: "https://github.com/thearnabsaha" },
     { kind: "x", label: "X", handle: "@TheArnabSaha", href: "https://x.com/TheArnabSaha" },
   ],
-  resume: { title: "Résumé", href: "https://www.linkedin.com/in/thearnabsaha/", label: "On LinkedIn" },
+  resume: { title: "Résumé", href: "/Arnab_Saha_Lebenslauf.pdf", label: "PDF · Lebenslauf" },
   footnote: "Every graphic on this page is drawn in code, designed by Arnab Saha.",
 };
 
