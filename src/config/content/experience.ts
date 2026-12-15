@@ -7,9 +7,9 @@ export const experience: ExperienceEntry[] = [
     title: "Associate Consultant",
     org: "PwC (PricewaterhouseCoopers)",
     orgUrl: "https://www.pwc.com",
-    stamp: { value: "1,000+", caption: "PwC users", ring: "GLOBAL ASSURANCE • PwC •" },
+    stamp: { value: "1,000+", caption: "PwC professionals", ring: "GLOBAL ASSURANCE • PwC •" },
     points: [
-      "Built full-stack apps, backend services and REST APIs for PwC's **Global Assurance platform**, used by **1,000+ PwC professionals** worldwide.",
+      "I build products for **1,000+ PwC colleagues worldwide**: full-stack apps, backend services and REST APIs for PwC's **Global Assurance platform**.",
       "Designed **AWT**, a workflow platform that connects **ServiceNow and Azure DevOps** through their REST APIs: automatic work item creation, bi-directional sync, approvals and a live status dashboard. Added an **AI assistant** on LLMs and the Azure DevOps MCP server, with guardrails and evals.",
       "Worked on **NGA**, the Global Assurance platform: React and TypeScript dashboards, Node.js/Express services, **WebSockets** for real-time updates, and PostgreSQL (Prisma) and API performance tuning.",
       "Ran **Azure infrastructure** end to end: deployments, CI/CD pipelines, monitoring, logging, release management and security.",
