@@ -28,7 +28,7 @@ export const site: SiteConfig = {
       "I build **production LLM agents**, **RAG systems** and **cloud-native web apps** on Azure and AWS. 2+ years at PwC shipping for **1,000+ colleagues worldwide**, now in Berlin.",
     scribble: "scroll to drop in ↓",
     ctas: [
-      { label: "See my work", href: "#experience", primary: true },
+      { label: "See my work", href: "/work/", primary: true },
       { label: "Contact", href: "#contact" },
     ],
   },

@@ -201,6 +201,12 @@ export default function Deck({
                     ))}
                   </span>
                   <span className={s.links}>
+                    {p.page && (
+                      <a href={p.page}>
+                        {labels.caseStudy}
+                        <span className="sr-only">: {p.name}</span> <span aria-hidden="true">→</span>
+                      </a>
+                    )}
                     {links.map(([k, href]) => (
                       <a key={k} href={href} target="_blank" rel="noopener">
                         {labels.deckLinks[k]}

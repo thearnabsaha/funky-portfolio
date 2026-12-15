@@ -17,7 +17,7 @@ export const checkpoints: Checkpoint[] = [
     id: "projects",
     title: "Projects",
     alias: "the decks",
-    blurb: "Research and product builds: agents, RAG, MCP security, plus the work I did at PwC.",
+    blurb: "My four best apps first, then research projects (agents, RAG, MCP security) and the work I did at PwC.",
   },
   {
     id: "stack",
@@ -59,6 +59,7 @@ export const labels = {
   deckClose: "Close",
   /** deck back-side links */
   deckLinks: { live: "Live", demo: "Demo", repo: "Code" },
+  caseStudy: "Case study",
   deckResult: ["Problem", "Built", "Result"],
   binderPrev: "Previous page",
   binderNext: "Next page",

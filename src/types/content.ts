@@ -125,6 +125,8 @@ export interface Project {
   demo?: string;
   /** source code */
   repo?: string;
+  /** case-study page on this site (shown first on the deck back) */
+  page?: string;
 }
 
 export interface DurometerTier {
