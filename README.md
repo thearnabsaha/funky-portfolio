@@ -2,7 +2,7 @@
 
 Arnab Saha's portfolio: a 90s skate-zine site where a skater rides the scrollbar.
 
-**Credit:** design, skater, deck art and engine by Raghav Goel ([raghavgoel.in](https://www.raghavgoel.in/), code MIT, see LICENSE), used with permission. All content is Arnab Saha's.
+**Credit:** design, skater, deck art and engine by Arnab Saha (code MIT, see LICENSE). All content is Arnab Saha's.
 
 ## Stack
 Next.js 16 App Router, static export (`output: "export"`), React 19 + React Compiler, TypeScript strict, CSS Modules, Lenis. Fonts via next/font (Bowlby One, Archivo, IBM Plex Mono, Permanent Marker).

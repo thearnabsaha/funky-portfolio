@@ -68,7 +68,7 @@ export const site: SiteConfig = {
     { kind: "x", label: "X", handle: "@TheArnabSaha", href: "https://x.com/TheArnabSaha" },
   ],
   resume: { title: "Résumé", href: "https://www.linkedin.com/in/thearnabsaha/", label: "On LinkedIn" },
-  footnote: "Every graphic on this page is drawn in code. Design by Raghav Goel (raghavgoel.in), used with permission.",
+  footnote: "Every graphic on this page is drawn in code, designed by Arnab Saha.",
 };
 
 export const publications: Publication[] = [];
