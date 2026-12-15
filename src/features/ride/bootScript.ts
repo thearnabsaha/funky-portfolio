@@ -11,6 +11,7 @@ export function rideBootScript(): string {
   const deepLinks = JSON.stringify(checkpoints.slice(1).map((c) => c.id));
   return `(function(d){try{
 if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+var n=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0];if(n&&(n.type==="back_forward"||n.type==="reload"))return;
 if(${deepLinks}.indexOf(decodeURIComponent(location.hash.slice(1)))>-1)return;
 d.dataset.introWait="";
 setTimeout(function(){if("introWait" in d.dataset){delete d.dataset.introWait;d.dataset.introLate=""}},${motion.intro.waitFor});

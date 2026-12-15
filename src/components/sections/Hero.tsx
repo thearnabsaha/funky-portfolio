@@ -1,3 +1,5 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
 import { site } from "@/config/site";
 import { checkpoints } from "@/config/sections";
 import { Rich } from "@/lib/text";
@@ -62,13 +64,23 @@ export default function Hero() {
           </div>
           <div className={s.ctas}>
             {hero.ctas.map((c) => (
-              <a key={c.href} className="btn" href={c.href} data-primary={c.primary ? "" : undefined}>
+              <CtaLink key={c.href} href={c.href} primary={c.primary}>
                 {c.label}
-              </a>
+              </CtaLink>
             ))}
           </div>
         </div>
       </div>
     </section>
+  );
+}
+
+/** a page of this site is a client-side navigation (instant, and Back returns to the same spot); #anchors stay plain */
+function CtaLink({ href, primary, children }: { href: string; primary?: boolean; children: ReactNode }) {
+  const props = { className: "btn", "data-primary": primary ? "" : undefined, children };
+  return href.startsWith("/") && !href.startsWith("/#") ? (
+    <Link href={href} {...props} />
+  ) : (
+    <a href={href} {...props} />
   );
 }

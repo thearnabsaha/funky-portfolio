@@ -77,7 +77,9 @@ export default function XPosts() {
                       <span>{p.text}</span>
                       <span className={s.meta}>
                         <Views n={p.views} />
-                        <span>{p.date} · {xCopy.openPost} ↗</span>
+                        <span>
+                          {p.date} · {xCopy.openPost} ↗
+                        </span>
                       </span>
                     </a>
                   </li>

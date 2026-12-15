@@ -5,6 +5,7 @@ import { site } from "@/config/site";
 import { colors, themeCss } from "@/config/theme";
 import { personJsonLd } from "@/lib/seo";
 import { iconImage, ogImage } from "@/config/seo";
+import NavMemory from "@/components/NavMemory";
 import { rideBootScript } from "@/features/ride/bootScript";
 import "@/styles/globals.css";
 
@@ -81,6 +82,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       {/* browser extensions (e.g. ColorZilla's cz-shortcut-listen) add attributes to <body> before hydration */}
       <body suppressHydrationWarning>
         {children}
+        <NavMemory />
         {/* Vercel Web Analytics: cookieless page views; its script is served by Vercel, so it only runs there */}
         <Analytics />
       </body>

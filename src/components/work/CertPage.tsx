@@ -1,4 +1,5 @@
 import Link from "next/link";
+import BackLink from "./BackLink";
 import { certStories, type CertStory } from "@/config/content/certstories";
 import { labels } from "@/config/sections";
 import s from "./Work.module.css";
@@ -11,9 +12,9 @@ export function CertPage({ c }: { c: CertStory }) {
     <main id="main" className={s.page}>
       <div className="wrap">
         <div className={s.top}>
-          <a className={s.back} href="/#certificates">
-            ← Certificates
-          </a>
+          <BackLink className={s.back} href="/#certificates">
+            ← Back to certificates
+          </BackLink>
           <span className={s.count}>
             Card {String(i + 1).padStart(2, "0")} / {String(certStories.length).padStart(2, "0")}
           </span>
@@ -61,7 +62,12 @@ export function CertPage({ c }: { c: CertStory }) {
                       {p.label} · {p.date} · {views(p.views)} views
                     </small>
                     <blockquote>{p.quote}</blockquote>
-                    <a className={s.postLink} href={"https://x.com/TheArnabSaha/status/" + p.id} target="_blank" rel="noopener">
+                    <a
+                      className={s.postLink}
+                      href={"https://x.com/TheArnabSaha/status/" + p.id}
+                      target="_blank"
+                      rel="noopener"
+                    >
                       Open the post ↗
                     </a>
                   </li>

@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import BackLink from "./BackLink";
 import { caseStudies, type CaseStudy } from "@/config/content/work";
 import { site } from "@/config/site";
 import { labels } from "@/config/sections";
@@ -11,9 +13,9 @@ export function WorkIndex() {
     <main id="main" className={s.page}>
       <div className="wrap">
         <div className={s.top}>
-          <a className={s.back} href="/">
-            ← Funky Portfolio
-          </a>
+          <Link className={s.back} href="/">
+            ← Home
+          </Link>
           <span className={s.count}>Featured work</span>
         </div>
         <header className={s.head}>
@@ -29,14 +31,14 @@ export function WorkIndex() {
         <ul className={s.list}>
           {caseStudies.map((c, i) => (
             <li key={c.slug}>
-              <a className={s.item} href={"/work/" + c.slug + "/"}>
+              <Link className={s.item} href={"/work/" + c.slug + "/"}>
                 <span className={s.count}>
                   {num(i)} · {c.kind}
                 </span>
                 <h2>{c.name}</h2>
                 <p>{c.summary}</p>
                 <span className={s.go}>Read the case study →</span>
-              </a>
+              </Link>
             </li>
           ))}
         </ul>
@@ -53,9 +55,9 @@ export function CaseStudyPage({ c }: { c: CaseStudy }) {
     <main id="main" className={s.page}>
       <div className="wrap">
         <div className={s.top}>
-          <a className={s.back} href="/work/">
-            ← All work
-          </a>
+          <BackLink className={s.back} href="/#projects">
+            ← Back to projects
+          </BackLink>
           <span className={s.count}>Case study {num(i)}</span>
         </div>
 
@@ -159,16 +161,16 @@ export function CaseStudyPage({ c }: { c: CaseStudy }) {
 
         <nav className={s.next} aria-label="More case studies">
           {prev && (
-            <a href={"/work/" + prev.slug + "/"}>
+            <Link href={"/work/" + prev.slug + "/"}>
               <small>← Previous</small>
               {prev.name}
-            </a>
+            </Link>
           )}
           {next && (
-            <a href={"/work/" + next.slug + "/"}>
+            <Link href={"/work/" + next.slug + "/"}>
               <small>Next →</small>
               {next.name}
-            </a>
+            </Link>
           )}
         </nav>
       </div>

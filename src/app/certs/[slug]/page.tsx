@@ -14,7 +14,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const c = getCertStory((await params).slug);
   if (!c) return {};
   const title = c.code + " · " + c.full + " | " + site.name.full;
-  return { title, description: "How I earned the " + c.full + ", why it matters, and a link to verify it.", alternates: { canonical: "/certs/" + c.slug + "/" } };
+  return {
+    title,
+    description: "How I earned the " + c.full + ", why it matters, and a link to verify it.",
+    alternates: { canonical: "/certs/" + c.slug + "/" },
+  };
 }
 
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {

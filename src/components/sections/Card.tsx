@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import type { PointerEvent } from "react";
 import type { Certificate } from "@/types/content";
 import { motion } from "@/config/motion";
@@ -63,7 +64,7 @@ export default function Card({ cert: c, number }: { cert: Certificate; number: s
     e.currentTarget.style.setProperty("--ry", "0deg");
   };
   return (
-    <a
+    <Link
       href={"/certs/" + c.slug + "/"}
       aria-label={(c.full ?? c.name) + ": read the story and verify the credential"}
       className={s.card}
@@ -82,7 +83,12 @@ export default function Card({ cert: c, number }: { cert: Certificate; number: s
           {/* sized to the card: the longest line fills the width (the art box is a size container), up to 38px, or 24px on two lines */}
           <span
             style={{
-              fontSize: "min(" + (c.art.includes("\n") ? 24 : 38) + "px, calc(100cqi / " + Math.max(...c.art.split("\n").map((l) => l.length)) * 0.85 + "))",
+              fontSize:
+                "min(" +
+                (c.art.includes("\n") ? 24 : 38) +
+                "px, calc(100cqi / " +
+                Math.max(...c.art.split("\n").map((l) => l.length)) * 0.85 +
+                "))",
             }}
           >
             {c.art}
@@ -104,6 +110,6 @@ export default function Card({ cert: c, number }: { cert: Certificate; number: s
           <span>{number}</span>
         </footer>
       </div>
-    </a>
+    </Link>
   );
 }

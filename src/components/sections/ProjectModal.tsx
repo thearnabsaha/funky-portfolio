@@ -1,7 +1,9 @@
 "use client";
 
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef } from "react";
-import type { KeyboardEvent } from "react";
+import type { KeyboardEvent, MouseEvent } from "react";
 import { createPortal } from "react-dom";
 import type { Project } from "@/types/content";
 import { labels } from "@/config/sections";
@@ -17,17 +19,45 @@ const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1
 export default function ProjectModal({ project: p, onClose }: { project: Project; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
+  const router = useRouter();
+  /** true while the history entry this modal pushed is still the current one */
+  const pushed = useRef(false);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
     const d = ref.current!;
     d.showModal();
     document.documentElement.setAttribute("data-modal", "");
     d.querySelector<HTMLElement>("[data-close]")?.focus({ preventScroll: true });
+    // The Back button closes the modal instead of leaving the page: the modal owns one history entry (same URL; the
+    // router's own state is copied so it doesn't treat the entry as foreign and reload).
+    window.history.pushState({ ...window.history.state, modal: true }, "");
+    pushed.current = true;
+    const onPop = () => {
+      pushed.current = false;
+      onCloseRef.current();
+    };
+    window.addEventListener("popstate", onPop);
     return () => {
+      window.removeEventListener("popstate", onPop);
       d.close();
       document.documentElement.removeAttribute("data-modal");
+      // closed with ✕, Esc or the backdrop: remove our entry again so Back goes where it did before
+      if (pushed.current) {
+        pushed.current = false;
+        window.history.back();
+      }
     };
   }, []);
+
+  /** a link to another page of this site: drop the modal's history entry first, so Back later lands on the home page once */
+  const goTo = (href: string) => (e: MouseEvent<HTMLAnchorElement>) => {
+    if (!pushed.current || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault();
+    window.addEventListener("popstate", () => router.push(href), { once: true });
+    window.history.back();
+  };
 
   const trap = (e: KeyboardEvent) => {
     if (e.key !== "Tab") return;
@@ -133,9 +163,9 @@ export default function ProjectModal({ project: p, onClose }: { project: Project
           <span className={s.private}>{p.privateNote ?? labels.privateRepo}</span>
         )}
         {p.page && (
-          <a className={s.case} href={p.page}>
+          <Link className={s.case} href={p.page} onClick={goTo(p.page)}>
             {labels.readCase} →
-          </a>
+          </Link>
         )}
       </footer>
     </dialog>,

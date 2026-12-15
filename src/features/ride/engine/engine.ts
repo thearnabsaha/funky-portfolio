@@ -32,9 +32,25 @@ const setStyle = (el: HTMLElement, prop: string, v: string) =>
 const setAttr = (el: Element, name: string, v: string) => memo(el, "a:" + name, v) && el.setAttribute(name, v);
 const setText = (el: Node, v: string) => memo(el, "t", v) && (el.textContent = v);
 
+/** where the visitor was when they left this page (NavMemory saves it); null on a fresh visit */
+function readResume(): number | null {
+  try {
+    const nav = (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined)?.type;
+    const flag = sessionStorage.getItem("home-restore");
+    const y = sessionStorage.getItem("home-y");
+    sessionStorage.setItem("home-restore", "0");
+    if (y !== null && (flag === "1" || nav === "back_forward" || nav === "reload")) return Math.max(0, Number(y) || 0);
+  } catch {
+    /* storage blocked: no restore */
+  }
+  return null;
+}
+
 /** Boots the whole ride. Returns a cleanup function. */
 export function startRide(els: RideElements): () => void {
   const root = document.documentElement;
+  // we place the scroll ourselves on back/forward (see "resume" below); the browser would do it too early
+  if ("scrollRestoration" in window.history) window.history.scrollRestoration = "manual";
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const skater = createSkater(els.skater);
@@ -61,10 +77,11 @@ export function startRide(els: RideElements): () => void {
   // already gave up waiting and showed the name, skip the intro rather than hide it again
   const late = root.dataset.introLate !== undefined;
   delete root.dataset.introWait;
+  const resume = readResume();
   // opened on a checkpoint (#projects…): skip the intro and start on the rail
   const deepLink = rail.cps.slice(1).find((c) => c.id === decodeURIComponent(window.location.hash.slice(1)));
   let failsafe = 0;
-  if (deepLink || late) revealAll();
+  if (deepLink || late || resume != null) revealAll();
   else if (!ctx.simple && revealRoot) {
     revealRoot.dataset.intro = "pre";
     intro.running = true;
@@ -93,35 +110,49 @@ export function startRide(els: RideElements): () => void {
    * Scroll restoration stays with the browser: a fresh load jumps to the anchor and a reload
    * restores the exact offset, both before first paint. The engine only switches to rail mode. */
   let hashId: string | null = null,
-    hashReady = !deepLink;
+    hashReady = !deepLink && resume == null;
   const writeHash = (id: string) => {
     if (id === hashId) return;
     hashId = id;
     const url = window.location.pathname + window.location.search + (id === rail.cps[0].id ? "" : `#${id}`);
     window.history.replaceState(window.history.state, "", url);
   };
-  if (deepLink) {
-    stunt.jumpToRail();
-    hashId = deepLink.id;
+  /* Back/forward and reload come back to exactly where the visitor was (saved by NavMemory). The browser can't do it
+   * itself on this page: it restores before the fonts and images settle, so it lands in the wrong place on a phone.
+   * We place the scroll ourselves and re-check it as the page settles, until the visitor touches it. */
+  const landTimers: number[] = [];
+  let touched = false;
+  const touch = () => (touched = true);
+  const touchEvents = ["wheel", "touchstart", "keydown", "pointerdown"];
+  const placeAt = (top: number) => {
+    if (ctx.lenis) ctx.lenis.scrollTo(top, { immediate: true, force: true });
+    else window.scrollTo({ top, behavior: "instant" });
+  };
+  if (deepLink || resume != null) {
+    const railTop = rail.cps[1]?.top ?? window.innerHeight;
+    if (deepLink || (resume as number) >= railTop - 40) stunt.jumpToRail();
+    hashId = deepLink?.id ?? null;
     let landed = false;
+    if (resume != null) touchEvents.forEach((t) => window.addEventListener(t, touch, { once: true, passive: true }));
     const land = () => {
       rail.measure();
-      // browser already placed us (native #hash jump or reload restore); otherwise place ourselves
-      if (window.scrollY <= 1) {
-        const top = deepLink.top;
-        if (ctx.lenis) ctx.lenis.scrollTo(top, { immediate: true, force: true });
-        else window.scrollTo({ top, behavior: "instant" });
+      if (resume != null) {
+        if (!touched && Math.abs(window.scrollY - resume) > 2) placeAt(resume);
+      } else if (window.scrollY <= 1 && deepLink) {
+        // browser already placed us (native #hash jump); otherwise place ourselves
+        placeAt(deepLink.top);
       }
       hashReady = true;
       if (landed) return;
       landed = true;
-      // on refresh or a direct link, greet the section we landed in (the finish has its own celebration)
-      const i = rail.cps.indexOf(rail.current(rail.progress()));
       lastBanner = bannerIndex(window.scrollY);
-      if (i > 0 && i < rail.cps.length - 1) showBanner(i);
+      // on a direct link, greet the section we landed in (the finish has its own celebration)
+      const i = rail.cps.indexOf(rail.current(rail.progress()));
+      if (resume == null && i > 0 && i < rail.cps.length - 1) showBanner(i);
     };
     requestAnimationFrame(land);
     document.fonts.ready.then(land);
+    if (resume != null) [250, 700, 1500].forEach((ms) => landTimers.push(window.setTimeout(land, ms)));
   }
   const onHashChange = () => stunt.navigate(decodeURIComponent(window.location.hash.slice(1)) || rail.cps[0].id);
   window.addEventListener("hashchange", onHashChange);
@@ -515,6 +546,8 @@ export function startRide(els: RideElements): () => void {
     window.removeEventListener("resize", onResize);
     window.removeEventListener("load", onResize);
     window.removeEventListener("hashchange", onHashChange);
+    landTimers.forEach(clearTimeout);
+    touchEvents.forEach((t) => window.removeEventListener(t, touch));
     els.toTop.removeEventListener("click", onToTop);
     stunt.destroy();
     rail.destroy();
