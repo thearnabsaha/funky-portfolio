@@ -63,7 +63,9 @@ export default function Card({ cert: c, number }: { cert: Certificate; number: s
     e.currentTarget.style.setProperty("--ry", "0deg");
   };
   return (
-    <article
+    <a
+      href={"/certs/" + c.slug + "/"}
+      aria-label={(c.full ?? c.name) + ": read the story and verify the credential"}
       className={s.card}
       data-type={c.type}
       data-rare={c.rare ? "" : undefined}
@@ -85,6 +87,7 @@ export default function Card({ cert: c, number }: { cert: Certificate; number: s
           >
             {c.art}
           </span>
+          {c.full && <small>{c.full}</small>}
         </div>
         <p className={s.move}>
           <b>{c.move}</b>
@@ -101,6 +104,6 @@ export default function Card({ cert: c, number }: { cert: Certificate; number: s
           <span>{number}</span>
         </footer>
       </div>
-    </article>
+    </a>
   );
 }

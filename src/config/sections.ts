@@ -35,7 +35,7 @@ export const checkpoints: Checkpoint[] = [
     id: "certificates",
     title: "Certificates",
     alias: "card binder",
-    blurb: "Six AWS and Azure certifications, one card each.",
+    blurb: "Six AWS and Azure certifications. Tap a card for the story and the badge.",
   },
   {
     id: "x",
@@ -72,6 +72,7 @@ export const labels = {
   /** deck back-side links */
   deckLinks: { live: "Live", demo: "Demo", repo: "Code" },
   caseStudy: "Case study",
+  certStory: "How I prepared",
   whyINeededIt: "Why I needed it",
   keyFeatures: "Key features",
   stack: "Stack",

@@ -1,21 +1,23 @@
 import type { Certificate } from "@/types/content";
 
-/** Six certifications from the CV. Dates for the AWS ones are from Credly; the Microsoft pages don't show a date. */
+/** Six certifications from the CV. Dates are from my X posts about passing (the credential pages are rendered in the browser); the Microsoft pages that I could read show no date. */
 export const certificates: Certificate[] = [
   {
     type: "ai",
     rare: true,
+    slug: "aws-aip-c01",
     name: "AWS GenAI Developer – Pro",
     full: "AWS Certified Generative AI Developer – Professional",
     logo: "aws",
     art: "AWS\nAIP-C01",
     issuer: "AWS",
-    date: "Jul 2026",
+    date: "Aug 2026",
     move: "AWS AIP-C01",
     desc: "Generative AI applications on AWS, including Amazon Bedrock.",
   },
   {
     type: "ops",
+    slug: "aws-saa",
     name: "AWS Solutions Architect",
     full: "AWS Certified Solutions Architect – Associate",
     logo: "aws",
@@ -27,6 +29,7 @@ export const certificates: Certificate[] = [
   },
   {
     type: "ops",
+    slug: "aws-ccp",
     name: "AWS Cloud Practitioner",
     full: "AWS Certified Cloud Practitioner",
     logo: "aws",
@@ -38,6 +41,7 @@ export const certificates: Certificate[] = [
   },
   {
     type: "be",
+    slug: "az-204",
     name: "Azure Developer Associate",
     full: "Microsoft Certified: Azure Developer Associate",
     logo: "microsoft",
@@ -49,23 +53,25 @@ export const certificates: Certificate[] = [
   },
   {
     type: "ops",
+    slug: "az-104",
     name: "Azure Admin Associate",
     full: "Microsoft Certified: Azure Administrator Associate",
     logo: "microsoft",
     art: "AZ-104",
     issuer: "Microsoft",
-    date: "Microsoft Learn",
+    date: "Jan 2026",
     move: "AZ-104",
     desc: "Running and monitoring Azure infrastructure.",
   },
   {
     type: "be",
+    slug: "az-900",
     name: "Azure Fundamentals",
     full: "Microsoft Certified: Azure Fundamentals",
     logo: "microsoft",
     art: "AZ-900",
     issuer: "Microsoft",
-    date: "Microsoft Learn",
+    date: "Feb 2025",
     move: "AZ-900",
     desc: "Core cloud concepts and Azure services.",
   },

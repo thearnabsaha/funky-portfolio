@@ -492,3 +492,23 @@
 .card[data-type="be"] ::selection {
   background: var(--pink);
 }
+
+a.card {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+a.card:focus-visible {
+  outline: 3px solid var(--acid);
+  outline-offset: 3px;
+}
+.art small {
+  display: block;
+  font: 700 clamp(7px, 3.2cqi, 10px) / 1.15 var(--font-mono, monospace);
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  margin-top: 4px;
+  padding: 0 4px;
+}

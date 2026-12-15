@@ -176,6 +176,8 @@ export interface ExperienceEntry {
 export type CardType = "ai" | "ops" | "be";
 
 export interface Certificate {
+  /** page on this site: /certs/<slug>/ */
+  slug: string;
   name: string;
   /** the full official title, shown as a tooltip when `name` is a shortened form */
   full?: string;
