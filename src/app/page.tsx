@@ -5,6 +5,7 @@ import Stack from "@/components/sections/Stack";
 import Experience from "@/components/sections/Experience";
 import Certificates from "@/components/sections/Certificates";
 import XPosts from "@/components/sections/XPosts";
+import MyStory from "@/components/sections/MyStory";
 import Finish from "@/components/sections/Finish";
 import RideLayer from "@/features/ride/RideLayer";
 
@@ -21,6 +22,7 @@ export default function Home() {
         <Certificates />
         <XPosts />
         <Finish />
+        <MyStory />
       </main>
       <RideLayer />
     </>

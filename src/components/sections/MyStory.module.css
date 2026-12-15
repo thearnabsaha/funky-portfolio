@@ -1,0 +1,93 @@
+.story {
+  position: relative;
+  background: var(--paper);
+  padding-block: 72px 96px;
+  border-top: 3px solid var(--ink);
+}
+.grid {
+  display: grid;
+  gap: 28px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.text p {
+  font-size: 18px;
+  line-height: 1.6;
+  max-width: 56ch;
+}
+.text p + p {
+  margin-top: 14px;
+}
+.side {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+.side h3 {
+  font: 600 12px/1 var(--font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.hobbies {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.hobbies li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 700 15px/1 var(--font-body);
+  background: var(--white);
+  border: 3px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  padding: 10px 14px 9px;
+}
+.hobbies li:nth-child(odd) {
+  transform: rotate(-1.5deg);
+}
+.hobbies li:nth-child(even) {
+  transform: rotate(1.2deg);
+  background: var(--acid);
+}
+.book {
+  display: flex;
+  align-items: stretch;
+  background: #f7f6f1;
+  border: 3px solid var(--ink);
+  box-shadow: 6px 6px 0 var(--ink);
+  max-width: 420px;
+}
+.spine {
+  flex: none;
+  width: 22px;
+  background: var(--pink);
+  border-right: 3px solid var(--ink);
+}
+.book > div {
+  display: grid;
+  gap: 4px;
+  padding: 14px 16px;
+}
+.book small {
+  font: 600 11px/1 var(--font-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.book b {
+  font: 400 clamp(20px, 5.5vw, 26px)/1.1 var(--font-display);
+  overflow-wrap: anywhere;
+}
+.book span:not(.spine) {
+  font-size: 14px;
+  color: var(--muted);
+}
+@media (min-width: 900px) {
+  .grid {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 48px;
+  }
+}
