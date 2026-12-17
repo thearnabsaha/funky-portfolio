@@ -1,14 +1,14 @@
 import { motion } from "@/config/motion";
 import { clamp, damp, lerp } from "./math";
 import type { Pose } from "./poses";
-import { RIDER_SVG } from "./riderArt";
+import { RUNNER_SVG } from "./runnerArt";
 
 /** 2D affine [a b c d e f], as in SVG matrix() */
 type M = [number, number, number, number, number, number];
 
 /**
- * Rig geometry, tied to the art in riderArt.ts (100 SVG units = 1 rig unit, y down, +x = where he faces).
- * Bone lengths, joint offsets and the wheels used to keep the skates on the ground.
+ * Rig geometry, tied to the art in runnerArt.ts (100 SVG units = 1 rig unit, y down, +x = where he faces).
+ * Bone lengths, joint offsets and the heel and toe points that keep the shoes on the ground.
  */
 const RIG = {
   L1: 72,
@@ -20,11 +20,12 @@ const RIG = {
   hipX: { f: -9, b: 9 },
   shoulder: { f: [-26, 10], b: [26, 10] },
   neck: [-2, -16],
-  wheels: [
-    [-9, 41],
-    [32, 41],
+  /** where a shoe touches the ground: heel and ball of the foot, with the sole's roundness there */
+  sole: [
+    [-15, 25],
+    [35, 23],
   ],
-  wheelR: 9,
+  soleR: 5,
 } as const;
 /** eye centres and iris rest positions in the head art (pupils travel up to `max` units) */
 const EYES = {
@@ -49,16 +50,18 @@ const mstr = (m: M) => `matrix(${m.map((v) => Math.round(v * 1e4) / 1e4).join(" 
 /**
  * Forward kinematics: pose angles (poses.ts, three.js convention: y up, counter-clockwise) to bone matrices in the
  * side-view plane (SVG: y down, clockwise), so each angle is negated. `plant` (0..1) bends the supporting knee until
- * the other skate touches too, so neither skate floats in side view; 0 in the air and on the push recovery.
+ * the other shoe touches too, so neither floats in side view; 0 in the air and while running.
  */
 function solve(p: Pose, plant: number) {
-  const spread = 1 + motion.skater.hipSpread * p.front;
+  const spread = 1 + motion.runner.hipSpread * p.front;
   const leg = (side: "f" | "b", t: number, k: number) => {
+    // the sole stays level with the ground; a relaxed ankle (rL/rR → 1) lets the foot trail the shin instead
+    const level = 0.92 * (1 - (side === "f" ? p.rL : p.rR));
     const thigh = TR(RIG.hipX[side] * spread, RIG.hipDrop, -t);
     const shin = mul(thigh, TR(0, RIG.L1, -k));
-    return { thigh, shin, foot: mul(shin, TR(0, RIG.L2, (t + k) * 0.92)) };
+    return { thigh, shin, foot: mul(shin, TR(0, RIG.L2, (t + k) * level)) };
   };
-  const lowest = (m: M) => Math.max(...RIG.wheels.map(([x, y]) => ap(m, x, y)[1] + RIG.wheelR));
+  const lowest = (m: M) => Math.max(...RIG.sole.map(([x, y]) => ap(m, x, y)[1] + RIG.soleR));
   let lf = leg("f", p.tL, p.kL),
     lb = leg("b", p.tR, p.kR);
   if (plant > 0.001) {
@@ -71,7 +74,7 @@ function solve(p: Pose, plant: number) {
     const t = front ? p.tL : p.tR,
       k0 = front ? p.kL : p.kR,
       target = Math.min(df, db);
-    // bisect the knee angle that lifts the deeper skate to the other one's depth (only ever bends)
+    // bisect the knee angle that lifts the deeper shoe to the other one's depth (only ever bends)
     let lo = Math.max(k0 - 1.6, -2.7 - t),
       hi = k0;
     if (dep(leg(side, t, lo)) > target) hi = lo;
@@ -85,7 +88,7 @@ function solve(p: Pose, plant: number) {
     if (front) lf = leg("f", t, k);
     else lb = leg("b", t, k);
   }
-  // bodyLean pivots on the ground; re-ground on the lowest wheel, then lift (never sink)
+  // bodyLean pivots on the ground; re-ground on the lowest shoe, then lift (never sink)
   const hips0 = mul(R(-p.bodyLean), T(0, -Math.max(lowest(lf.foot), lowest(lb.foot))));
   const low = Math.max(lowest(mul(hips0, lf.foot)), lowest(mul(hips0, lb.foot)));
   const hips = mul(T(0, -low - Math.max(0, p.lift) * 100), hips0);
@@ -116,8 +119,8 @@ function solve(p: Pose, plant: number) {
 }
 
 /**
- * The rider: layered SVG cut-out art (riderArt.ts) in the given overlay <svg>, posed per frame. Positions are CSS px
- * in the viewport, `scale` is px per rig unit (motion.skater.hero / rail).
+ * The runner: layered SVG cut-out art (runnerArt.ts) in the given overlay <svg>, posed per frame. Positions are CSS px
+ * in the viewport, `scale` is px per rig unit (motion.runner.hero / rail).
  */
 /** setAttribute only when the value changed: this runs every frame, and an identical write still invalidates style */
 function attr(el: Element, name: string, v: string) {
@@ -128,43 +131,43 @@ function attr(el: Element, name: string, v: string) {
   el.setAttribute(name, v);
 }
 
-export function createSkater(svg: SVGSVGElement) {
-  const S = motion.skater;
+export function createRunner(svg: SVGSVGElement) {
+  const S = motion.runner;
   const NS = "http://www.w3.org/2000/svg";
   const g = document.createElementNS(NS, "g");
-  g.innerHTML = RIDER_SVG;
-  const rider = g.firstElementChild as SVGGElement;
-  // the hoodie hem is drawn twice: a clipped copy of the torso art sits over the front thigh
-  rider.querySelectorAll<SVGElement>("[data-copy]").forEach((slot) => {
-    const src = rider.querySelector(`#${slot.dataset.copy}`)!.cloneNode(true) as Element;
+  g.innerHTML = RUNNER_SVG;
+  const runner = g.firstElementChild as SVGGElement;
+  // the vest hem is drawn twice: a clipped copy of the torso art sits over the front thigh
+  runner.querySelectorAll<SVGElement>("[data-copy]").forEach((slot) => {
+    const src = runner.querySelector(`#${slot.dataset.copy}`)!.cloneNode(true) as Element;
     src.removeAttribute("id");
     src.querySelectorAll("[id]").forEach((el) => el.removeAttribute("id"));
     slot.appendChild(src);
   });
   // ids made unique to this mount (clip paths), in case an old instance is still in the document
   const tag = Math.random().toString(36).slice(2, 8);
-  rider.querySelectorAll("[id]").forEach((el) => (el.id = `${el.id}-${tag}`));
-  rider.querySelectorAll("[clip-path]").forEach((el) => {
+  runner.querySelectorAll("[id]").forEach((el) => (el.id = `${el.id}-${tag}`));
+  runner.querySelectorAll("[clip-path]").forEach((el) => {
     el.setAttribute("clip-path", el.getAttribute("clip-path")!.replace(/#([\w-]+)/, `#$1-${tag}`));
   });
-  svg.appendChild(rider);
+  svg.appendChild(runner);
 
   const bones = new Map<string, (SVGElement & { _t?: string })[]>();
-  rider.querySelectorAll<SVGElement>("[data-bone]").forEach((el) => {
+  runner.querySelectorAll<SVGElement>("[data-bone]").forEach((el) => {
     const k = el.dataset.bone!;
     if (!bones.has(k)) bones.set(k, []);
     bones.get(k)!.push(el);
   });
-  const feat = rider.querySelector(".feat")!,
-    farEye = rider.querySelector(".far-eye")!,
+  const feat = runner.querySelector(".feat")!,
+    farEye = runner.querySelector(".far-eye")!,
     spineEl = bones.get("spine")![0] as SVGGraphicsElement,
     headEl = bones.get("head")![0] as SVGGraphicsElement;
-  const eyes = [...rider.querySelectorAll<SVGGElement>(".iris")].map((el) => {
+  const eyes = [...runner.querySelectorAll<SVGGElement>(".iris")].map((el) => {
     const id = el.dataset.eye as keyof typeof EYES;
-    return { el, ref: rider.querySelector<SVGGraphicsElement>(`.eye-${id}`)!, ...EYES[id], x: 0, y: 0 };
+    return { el, ref: runner.querySelector<SVGGraphicsElement>(`.eye-${id}`)!, ...EYES[id], x: 0, y: 0 };
   });
-  // the printed 01 flips back when he is mirrored, so it still reads 01
-  const prints = [...rider.querySelectorAll(".n01")].map((el) => ({ el, t: el.getAttribute("transform")! }));
+  // the bib number flips back when the runner is mirrored, so it still reads 42
+  const prints = [...runner.querySelectorAll(".n01")].map((el) => ({ el, t: el.getAttribute("transform")! }));
   let mirrored = false,
     front = 0,
     isFront: boolean | null = null,
@@ -189,8 +192,8 @@ export function createSkater(svg: SVGSVGElement) {
       "transform",
       `translate(22.6 9.2) scale(${(1 + 0.18 * front).toFixed(3)} ${(1 + 0.05 * front).toFixed(3)}) translate(-22.6 -9.2)`,
     );
-    // the near skate, leg prints and far ear swap to their front-facing art halfway through the turn
-    if (front > 0.5 !== isFront) rider.classList.toggle("front", (isFront = front > 0.5));
+    // the near shoe, shorts stripe and far ear swap to their front-facing art halfway through the turn
+    if (front > 0.5 !== isFront) runner.classList.toggle("front", (isFront = front > 0.5));
   }
 
   /** pupils toward a viewport point (null = rest: forward, or at us when facing us); returns the eased head pitch */
@@ -227,26 +230,24 @@ export function createSkater(svg: SVGSVGElement) {
     return pitch;
   }
 
-  /** the face's middle on screen (for "is the pointer near the rail rider") */
+  /** the face's middle on screen (for "is the pointer near the rail runner") */
   function headScreen() {
     const m = headEl.getScreenCTM();
     return m ? { x: m.a * 16 + m.c * -20 + m.e, y: m.b * 16 + m.d * -20 + m.f } : { x: -1e4, y: -1e4 };
   }
 
   /**
-   * x, y: the ground point under the skates. flip: backflip angle (rad) about the middle of the body. roll: screen
-   * rotation about the skates (rad, clockwise; π/2 = on his side for the wall ride). facing: 1 = toward +x, -1 =
-   * turned around, values between squash him through edge-on.
+   * x, y: the ground point under the shoes. roll: screen rotation about the shoes (rad, clockwise; π/2 = sideways,
+   * running down the road on the right). facing: 1 = toward +x, -1 = turned around, values between squash the
+   * drawing through edge-on.
    */
-  function place(x: number, y: number, scale: number, flip: number, roll: number, facing: number) {
-    const k = scale / 100,
-      pv = S.flipPivot * scale;
+  function place(x: number, y: number, scale: number, roll: number, facing: number) {
+    const k = scale / 100;
     const deg = (a: number) => ((a * 180) / Math.PI).toFixed(3);
     attr(
-      rider,
+      runner,
       "transform",
-      `translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${deg(roll)}) scale(${facing.toFixed(4)} 1) ` +
-        `translate(0 ${(-pv).toFixed(2)}) rotate(${deg(-flip)}) translate(0 ${pv.toFixed(2)}) scale(${k.toFixed(4)})`,
+      `translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${deg(roll)}) scale(${(facing * k).toFixed(4)} ${k.toFixed(4)})`,
     );
     if (facing < 0 !== mirrored) {
       mirrored = facing < 0;
@@ -254,48 +255,17 @@ export function createSkater(svg: SVGSVGElement) {
         el.setAttribute("transform", mirrored ? t.replace(/^(translate\([^)]*\))/, "$1 scale(-1 1)") : t),
       );
     }
-    // outlines ~3px at 500px tall, never under 1px; small sizes drop the fine detail (stitches, laces, prints)
+    // outlines ~3px at 500px tall, never under 1px; small sizes drop the fine detail (laces, pins, creases)
     const px = Math.max(1, (3 * S.height * scale) / 500);
     const ow = `${(px / k).toFixed(3)}px`;
-    if (ow !== owLast) rider.style.setProperty("--ow", (owLast = ow));
-    if (scale >= S.detailFrom !== detail) rider.classList.toggle("lod", !(detail = scale >= S.detailFrom));
+    if (ow !== owLast) runner.style.setProperty("--ow", (owLast = ow));
+    if (scale >= S.detailFrom !== detail) runner.classList.toggle("lod", !(detail = scale >= S.detailFrom));
   }
 
-  return { apply, look, headScreen, place, dispose: () => rider.remove() };
+  /** the finisher medal, earned at the finish line and kept for the rest of the visit */
+  const award = () => runner.classList.add("won");
+
+  return { apply, look, headScreen, place, award, dispose: () => runner.remove() };
 }
 
-export type Skater = ReturnType<typeof createSkater>;
-
-/** the <g …>…</g> element starting at `at` in markup */
-function outerG(s: string, at: number) {
-  const re = /<g[\s>]|<\/g>/g;
-  re.lastIndex = at;
-  let depth = 0;
-  for (let m = re.exec(s); m; m = re.exec(s)) {
-    depth += m[0] === "</g>" ? -1 : 1;
-    if (!depth) return s.slice(at, re.lastIndex);
-  }
-  throw new Error("riderArt: unbalanced <g>");
-}
-
-/**
- * The rider frozen in one side-view pose, as markup (no DOM), so static art can reuse the same character: the deck
- * cover (DeckArt.tsx). Mirrors createSkater's setup: bone transforms baked in, the hem copy filled, ids suffixed with
- * `tag`. Ground is y = 0 under the lowest wheel; 100 units = 1 rig unit. `ow` is the outline width in those units.
- */
-export function riderMarkup(p: Pose, tag: string, ow: number, lod = false) {
-  const B = solve(p, 0);
-  const dx = clamp((p.yaw + 0.55) * 4.5, -3.5, 2.5);
-  let svg = RIDER_SVG.replace(/data-bone="([\w-]+)"/g, (m, k: string) => `${m} transform="${mstr(B[k])}"`).replace(
-    'class="feat"',
-    `class="feat" transform="translate(${dx.toFixed(2)} 0)"`,
-  );
-  svg = svg.replace(/<g ([^>]*)data-copy="([\w-]+)"><\/g>/g, (_, attrs: string, id: string) => {
-    const src = outerG(svg, svg.indexOf(`<g id="${id}"`)).replace(/ id="[\w-]+"/g, "");
-    return `<g ${attrs}data-copy="${id}">${src}</g>`;
-  });
-  return svg
-    .replace(/id="([\w-]+)"/g, `id="$1-${tag}"`)
-    .replace(/url\(#([\w-]+)\)/g, `url(#$1-${tag})`)
-    .replace('<g class="rider">', `<g class="rider${lod ? " lod" : ""}" style="--ow:${ow}px">`);
-}
+export type Runner = ReturnType<typeof createRunner>;

@@ -3,14 +3,15 @@ import Bulbs from "./Bulbs";
 import ContactForm from "./ContactForm";
 import CopyButton from "./CopyButton";
 import LocalTime from "./LocalTime";
-import ParkEntry from "./ParkEntry";
-import ParkIcon from "./ParkIcon";
-import { LeanDeck, ParkProps } from "./ParkScene";
+import FinishEntry from "./FinishEntry";
+import ContactIcon from "./ContactIcon";
+import { BigShoe, Crowd, RaceClock, WaterTable } from "./FinishScene";
 import Section from "./Section";
+import Skyline from "./Skyline";
 import s from "./Finish.module.css";
 
 /**
- * The finish line: a painted contact board standing in a skatepark, its posts running off the bottom of the page.
+ * The finish line: the contact board as the finish gantry, with the crowd, the race clock and the city behind it.
  * Links and location on the left, a message form on the right.
  */
 export default function Finish() {
@@ -34,15 +35,16 @@ export default function Finish() {
           </p>
         </div>
 
-        <div className={s.park}>
+        <div className={s.arena}>
           <div className={s.scene} aria-hidden="true">
-            <div className={s.trees} />
-            <div className={s.fence} />
+            <Skyline className={s.city} />
+            <Crowd className={s.crowd} />
             <div className={s.ground} />
-            <ParkProps className={s.props} />
+            <WaterTable className={`${s.prop} ${s.table}`} />
+            <RaceClock className={`${s.prop} ${s.clock}`} />
           </div>
 
-          <ParkEntry className={s.rig}>
+          <FinishEntry className={s.rig}>
             <div className={s.stand}>
               <div className={s.posts} aria-hidden="true">
                 <i />
@@ -56,7 +58,7 @@ export default function Finish() {
                   <ul className={s.contacts}>
                     <li>
                       <span className={s.ico}>
-                        <ParkIcon name="email" />
+                        <ContactIcon name="email" />
                       </span>
                       <span className={s.who}>
                         <b>{c.emailLabel}</b>
@@ -72,7 +74,7 @@ export default function Finish() {
                     {links.map((l) => (
                       <li key={l.kind}>
                         <span className={s.ico}>
-                          <ParkIcon name={l.kind} />
+                          <ContactIcon name={l.kind} />
                         </span>
                         <span className={s.who}>
                           <b>{l.label}</b>
@@ -93,7 +95,7 @@ export default function Finish() {
                   <div className={s.based}>
                     <span className={s.lab}>{c.basedIn}</span>
                     <div className={s.place}>
-                      <ParkIcon name="pin" />
+                      <ContactIcon name="pin" />
                       {place}
                       <LocalTime className={s.chip} label={site.timezone.label} timeZone={site.timezone.iana} />
                     </div>
@@ -112,10 +114,10 @@ export default function Finish() {
                 </span>
               </div>
               <span className={s.lean} data-lean="">
-                <LeanDeck />
+                <BigShoe />
               </span>
             </div>
-          </ParkEntry>
+          </FinishEntry>
         </div>
       </Section>
     </div>

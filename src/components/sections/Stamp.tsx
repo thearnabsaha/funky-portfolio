@@ -24,6 +24,9 @@ export default function Stamp({ stamp }: { stamp: StampData }) {
   const uid = useId().replace(/:/g, "");
   const ink = colors[stamp.color ?? "pink"];
   const ring = stamp.ring.toUpperCase();
+  // first word on its own line: one long line would run into the inner ring
+  const [first, ...rest] = (stamp.caption ?? "").toUpperCase().split(" ");
+  const caption = [first, rest.join(" ")].filter(Boolean);
   const valueSize = Math.min(26, Math.floor(120 / Math.max(stamp.value.length, 3))); // fits inside the inner ring
 
   const S = motion.stamps;
@@ -114,30 +117,37 @@ export default function Stamp({ stamp }: { stamp: StampData }) {
               {`${ring} · ${ring} · `}
             </textPath>
           </text>
+          {/* a little running shoe over the value */}
+          <path
+            stroke="none"
+            transform="translate(58.5 29) scale(0.09)"
+            d="M40 30C38 64 18 84 14 118C8 130 6 152 26 156C50 160 210 160 236 150C256 142 256 120 240 112C237 98 216 86 190 78C160 68 140 52 128 24C110 40 64 44 40 30Z"
+          />
           <text
             stroke="none"
             x="70"
-            y={stamp.caption ? 74 : 81}
+            y={stamp.caption ? 69 : 81}
             textAnchor="middle"
             fontFamily="var(--font-display)"
             fontSize={valueSize}
           >
             {stamp.value}
           </text>
-          {stamp.caption && (
+          {caption.map((t, i) => (
             <text
+              key={t}
               stroke="none"
               x="70"
-              y="92"
+              y={80 + i * 10}
               textAnchor="middle"
               fontFamily="var(--font-mono)"
               fontWeight="600"
-              fontSize="9"
-              letterSpacing="1.2"
+              fontSize={Math.min(9, 62 / (t.length * 0.64))}
+              letterSpacing="0.3"
             >
-              {stamp.caption.toUpperCase()}
+              {t}
             </text>
-          )}
+          ))}
         </g>
       </svg>
     </div>

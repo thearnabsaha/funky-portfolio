@@ -88,27 +88,26 @@ export interface Checkpoint {
   id: string;
   /** the real word, rendered as the big title and on the rail */
   title: string;
-  /** skate name, rendered as the sticker and on the checkpoint banner */
+  /** race name, rendered as the sticker and on the checkpoint banner */
   alias: string;
   blurb?: string;
 }
 
-/** cover art drawn on a deck's front (DeckArt.tsx) */
-export type DeckArt = "upload" | "stream" | "monitor" | "lyrics" | "site";
+/** cover art drawn on a bib's front (BibArt.tsx) */
+export type BibArt = "finance" | "gym" | "day" | "tiles" | "sandbox" | "search" | "shield" | "sync";
 
 export interface Project {
   name: string;
-  art: DeckArt;
+  art: BibArt;
   /** title lines on the front; defaults to the name on one line */
   lines?: string[];
-  /** deck paint: background, title and its offset shadow, the bottom band and its text, and the bolts */
+  /** bib paint: background, title and its offset shadow, the header band and its text */
   colors: {
     bg: ThemeColor;
     title: ThemeColor;
     shadow: ThemeColor;
     band: ThemeColor;
     bandText: ThemeColor;
-    bolt?: ThemeColor;
   };
   meta: string;
   tag: string;
@@ -142,18 +141,16 @@ export interface Project {
   pageLabel?: string;
 }
 
-export interface DurometerTier {
-  min: number;
-  label: string;
-}
+/** how much a skill gets used, most to least */
+export type WatchLevel = "daily" | "shipped" | "built with";
 
-export interface WheelGroup {
+export interface WatchGroup {
   name: string;
-  /** theme color token name used for the urethane */
+  /** theme color token name used for the watch case */
   color: ThemeColor;
   /** theme color token name used for the printed text */
   text: ThemeColor;
-  items: { name: string; duro: number }[];
+  items: { name: string; level: WatchLevel }[];
 }
 
 /** Rubber stamp on a run-log row: big value in the middle, text around the rim. */
@@ -197,6 +194,8 @@ export interface Certificate {
   move: string;
   desc: string;
   rare?: boolean;
+  /** the level it was awarded at: professional, associate or fundamentals */
+  medal: "gold" | "silver" | "bronze";
 }
 
 export interface Publication {

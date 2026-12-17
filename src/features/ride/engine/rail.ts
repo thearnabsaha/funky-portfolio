@@ -1,4 +1,5 @@
 import { motion } from "@/config/motion";
+import { labels } from "@/config/sections";
 import { layout } from "@/config/theme";
 import { clamp } from "./math";
 import type { LiveCheckpoint, RideContext } from "./types";
@@ -58,13 +59,15 @@ export function createRail(ctx: RideContext) {
     cps.forEach((c) => {
       c.p = c.top / geo.end;
       c.li.style.setProperty("--at", c.p * geo.length + "px");
+      // the dot is a distance sign (RideLayer.module.css prints it)
+      c.li.querySelector<HTMLElement>("[data-dot]")!.dataset.km = String(Math.round(c.p * labels.raceKm));
     });
   }
 
   /**
    * Re-read just the rail's own box. On phones the rail is pinned to the bottom of the screen, and the browser's
    * address bar slides in and out as the scroll direction flips, moving it without a resize event; the engine calls
-   * this every frame there so the rider stays on the line.
+   * this every frame there so the runner stays on the line.
    */
   function track() {
     const r = els.rail.getBoundingClientRect();

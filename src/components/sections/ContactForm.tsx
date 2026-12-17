@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { site } from "@/config/site";
-import ParkIcon from "./ParkIcon";
+import ContactIcon from "./ContactIcon";
 import s from "./Finish.module.css";
 
 type Name = "name" | "email" | "message";
@@ -145,7 +145,7 @@ export default function ContactForm() {
           )}
         </p>
         <button className={s.send} type="submit" disabled={busy}>
-          <ParkIcon name="send" />
+          <ContactIcon name="send" />
           {F.send}
         </button>
       </div>

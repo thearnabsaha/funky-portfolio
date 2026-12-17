@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import BibArt from "@/components/sections/BibArt";
+import { projects } from "@/config/content/projects";
+import { awt } from "@/config/content/story";
 import BackLink from "./BackLink";
 import { caseStudies, type CaseStudy } from "@/config/content/work";
 import { site } from "@/config/site";
@@ -7,6 +10,12 @@ import { labels } from "@/config/sections";
 import s from "./Work.module.css";
 
 const num = (i: number) => String(i + 1).padStart(2, "0") + " / " + String(caseStudies.length).padStart(2, "0");
+
+const awtBib = projects.find((p) => p.page === "/work/" + awt.slug + "/")!;
+const items = [
+  ...caseStudies.map((c, i) => ({ ...c, count: num(i) + " · " + c.kind, art: c.bib.art, bg: c.bib.colors.bg })),
+  { ...awt, count: awt.kind, art: awtBib.art, bg: awtBib.colors.bg },
+];
 
 export function WorkIndex() {
   return (
@@ -25,19 +34,22 @@ export function WorkIndex() {
           </div>
           <p className={s.summary}>
             Four apps I built and use every day, each with a case study: how it started, what it does, what went wrong
-            and what I learned.
+            and what I learned. Then AWT, the tool I built at PwC.
           </p>
         </header>
         <ul className={s.list}>
-          {caseStudies.map((c, i) => (
+          {items.map((c) => (
             <li key={c.slug}>
               <Link className={s.item} href={"/work/" + c.slug + "/"}>
-                <span className={s.count}>
-                  {num(i)} · {c.kind}
+                <span className={s.cover} style={{ background: `var(--${c.bg})` }}>
+                  <BibArt art={c.art} />
                 </span>
-                <h2>{c.name}</h2>
-                <p>{c.summary}</p>
-                <span className={s.go}>Read the case study →</span>
+                <div className={s.about}>
+                  <span className={s.count}>{c.count}</span>
+                  <h2>{c.name}</h2>
+                  <p>{c.summary}</p>
+                  <span className={s.go}>Read the case study →</span>
+                </div>
               </Link>
             </li>
           ))}

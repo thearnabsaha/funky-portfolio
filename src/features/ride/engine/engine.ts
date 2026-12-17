@@ -3,8 +3,8 @@ import { motion } from "@/config/motion";
 import { colors, layout } from "@/config/theme";
 import { labels } from "@/config/sections";
 import { clamp, damp, easeInOut as ease, lerp, rnd } from "./math";
-import { createPoseSpring, mix, POSES, push, type Pose } from "./poses";
-import { createSkater } from "./skaterRig";
+import { createPoseSpring, mix, POSES, run, type Pose } from "./poses";
+import { createRunner } from "./runnerRig";
 import { createFx } from "./fx";
 import { createRail } from "./rail";
 import { createStunt } from "./stunt";
@@ -32,19 +32,25 @@ const setStyle = (el: HTMLElement, prop: string, v: string) =>
 const setAttr = (el: Element, name: string, v: string) => memo(el, "a:" + name, v) && el.setAttribute(name, v);
 const setText = (el: Node, v: string) => memo(el, "t", v) && (el.textContent = v);
 
-/** where the visitor was when they left this page (NavMemory saves it); null on a fresh visit */
+/** where the visitor was when they left this page (NavMemory saves it); null on a fresh visit and on a reload, which both begin at the start line */
 function readResume(): number | null {
   try {
     const nav = (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined)?.type;
     const flag = sessionStorage.getItem("home-restore");
     const y = sessionStorage.getItem("home-y");
     sessionStorage.setItem("home-restore", "0");
-    if (y !== null && (flag === "1" || nav === "back_forward" || nav === "reload")) return Math.max(0, Number(y) || 0);
+    if (y !== null && (flag === "1" || nav === "back_forward")) return Math.max(0, Number(y) || 0);
   } catch {
     /* storage blocked: no restore */
   }
   return null;
 }
+
+/** phones: how far up from the bottom of the screen the back-to-start button reaches, in px (.toTop in the CSS) */
+const TO_TOP_REACH = 150;
+
+/** how wide the road is drawn (.track in the CSS); the runner stands on its edge */
+const ROAD = { desktop: 14, phone: 8 };
 
 /** Boots the whole ride. Returns a cleanup function. */
 export function startRide(els: RideElements): () => void {
@@ -53,13 +59,13 @@ export function startRide(els: RideElements): () => void {
   if ("scrollRestoration" in window.history) window.history.scrollRestoration = "manual";
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  const skater = createSkater(els.skater);
+  const runner = createRunner(els.runner);
 
   const ctx: RideContext = { els, lenis: null, simple: reduce, reduce, root };
   const fx = createFx(els.fxCanvas);
   const rail = createRail(ctx);
 
-  /* ---------- intro: roll in, reveal the name, drift to a stop ---------- */
+  /* ---------- intro: sprint in, reveal the name, brake at the start line ---------- */
   const I = motion.intro;
   const revealRoot = document.querySelector<HTMLElement>("[data-reveal-root]");
   const letters = [...document.querySelectorAll<HTMLElement>("[data-reveal]")];
@@ -108,9 +114,9 @@ export function startRide(els: RideElements): () => void {
     });
   }
 
-  /* ---------- URL hash follows the checkpoint; refresh and links restore it ----------
-   * Scroll restoration stays with the browser: a fresh load jumps to the anchor and a reload
-   * restores the exact offset, both before first paint. The engine only switches to rail mode. */
+  /* ---------- URL hash follows the checkpoint; links restore it ----------
+   * A fresh load of a #checkpoint link jumps to the anchor before first paint and the engine only switches to rail
+   * mode. A reload drops the hash and begins at the top (bootScript.ts). */
   let hashId: string | null = null,
     hashReady = !deepLink && resume == null;
   const writeHash = (id: string) => {
@@ -119,7 +125,7 @@ export function startRide(els: RideElements): () => void {
     const url = window.location.pathname + window.location.search + (id === rail.cps[0].id ? "" : `#${id}`);
     window.history.replaceState(window.history.state, "", url);
   };
-  /* Back/forward and reload come back to exactly where the visitor was (saved by NavMemory). The browser can't do it
+  /* Back/forward comes back to exactly where the visitor was (saved by NavMemory). The browser can't do it
    * itself on this page: it restores before the fonts and images settle, so it lands in the wrong place on a phone.
    * We place the scroll ourselves and re-check it as the page settles, until the visitor touches it. */
   const landTimers: number[] = [];
@@ -159,7 +165,7 @@ export function startRide(els: RideElements): () => void {
   const onHashChange = () => stunt.navigate(decodeURIComponent(window.location.hash.slice(1)) || rail.cps[0].id);
   window.addEventListener("hashchange", onHashChange);
 
-  /* ---------- pointer for the skater's eyes ----------
+  /* ---------- pointer for the runner's eyes ----------
    * He only starts following it once it moves while he can look (standing after the intro, or on the rail): the
    * intro and the stunt disarm it, so he looks ahead until the visitor moves the pointer again. */
   const mouse = { x: 0, y: 0, on: false, armed: false };
@@ -206,6 +212,7 @@ export function startRide(els: RideElements): () => void {
       flag(els.banner, "show", false);
       window.setTimeout(() => flag(els.banner, "clear", false), 300);
     }, motion.celebration.bannerFor);
+    runner.award();
     if (reduce) return;
     cheerUntil = performance.now() + motion.celebration.cheerFor;
     const r = fin.li.querySelector(".dot, [data-dot]")?.getBoundingClientRect() ?? fin.li.getBoundingClientRect();
@@ -229,9 +236,19 @@ export function startRide(els: RideElements): () => void {
   els.toTop.addEventListener("click", onToTop);
 
   /* ---------- resize ---------- */
+  /** the contact form's span on the page: on phones the back-to-start button would sit on its fields */
+  const form = document.querySelector("#contact form");
+  const formAt = { top: Infinity, bottom: Infinity };
+  const measureForm = () => {
+    if (!form) return;
+    const r = form.getBoundingClientRect();
+    formAt.top = r.top + window.scrollY;
+    formAt.bottom = r.bottom + window.scrollY;
+  };
   const onResize = () => {
-    // the rider layer and canvas are bottom-pinned on phones (RideLayer.module.css): keep them a window tall
-    for (const el of [els.skater, els.fxCanvas]) el.style.setProperty("--ride-h", `${window.innerHeight}px`);
+    measureForm();
+    // the runner layer and canvas are bottom-pinned on phones (RideLayer.module.css): keep them a window tall
+    for (const el of [els.runner, els.fxCanvas]) el.style.setProperty("--ride-h", `${window.innerHeight}px`);
     rail.measure();
     fx.resize();
     ctx.lenis?.resize();
@@ -239,13 +256,14 @@ export function startRide(els: RideElements): () => void {
   window.addEventListener("resize", onResize);
   window.addEventListener("load", onResize);
   const measureLater = window.setTimeout(onResize, 800);
-  // the page can change height without a resize (fonts landing, the phone deck zoom, form errors, a hot reload);
+  // the page can change height without a resize (fonts landing, the phone bib zoom, form errors, a hot reload);
   // re-measure then too, or the rail's page length goes stale and the end stops short of 100%
   let remeasure = 0;
   const pageSize = new ResizeObserver(() => {
     cancelAnimationFrame(remeasure);
     remeasure = requestAnimationFrame(() => {
       rail.measure();
+      measureForm();
       ctx.lenis?.resize();
     });
   });
@@ -253,7 +271,7 @@ export function startRide(els: RideElements): () => void {
 
   /* ---------- per-frame state ---------- */
   const spring = createPoseSpring();
-  const S = motion.skater;
+  const S = motion.runner;
   let raf = 0,
     last = performance.now(),
     prevY = window.scrollY,
@@ -261,6 +279,10 @@ export function startRide(els: RideElements): () => void {
     face = 0,
     faceDir = 1,
     plant = 1,
+    /** 0 waiting … 1 running, the running cycle (rad) and the last footfall of the sprint in */
+    going = 0,
+    stride = 0,
+    footfall = -1,
     dragW = 0,
     hintAt = 0;
   let pr = rail.progress(),
@@ -276,7 +298,7 @@ export function startRide(els: RideElements): () => void {
     return idx;
   };
 
-  /* When nothing is moving the frame loop drops to ~30fps (~20fps on a touch phone): the skater's idle nod is the only
+  /* When nothing is moving the frame loop drops to ~30fps (~20fps on a touch phone): the runner's idle nod is the only
    * animation then, and every full frame costs style, paint and a compositor commit on a phone. Any scroll, touch,
    * stunt, particle or drag wakes it straight back up to every frame. */
   const coarse = window.matchMedia("(pointer: coarse)").matches;
@@ -345,53 +367,61 @@ export function startRide(els: RideElements): () => void {
     flag(els.thumb, "live", live);
     setStyle(els.fill, "--fill", (pr * geo.length).toFixed(1) + "px");
     const pct = Math.round(p * 100);
-    setText(els.pct, String(pct));
+    const km = `${labels.km} ${(p * labels.raceKm).toFixed(1)}`;
+    setText(els.km, km);
     setAttr(els.thumb, "aria-valuenow", String(pct));
-    setAttr(els.thumb, "aria-valuetext", `${cur.title}, ${pct}%`);
+    setAttr(els.thumb, "aria-valuetext", `${cur.title}, ${km}`);
     rail.cps.forEach((c) => {
       flag(c.li, "hit", p >= c.p - 0.003);
       flag(c.li, "cur", c === cur);
     });
     const scrollingUp = faceDir < 0 && p > motion.rail.backToStartOnUpFrom;
-    flag(els.toTop, "show", ts >= 0.99 && !stunt.state.locked && (p > motion.rail.backToStartFrom || scrollingUp));
-    // the rider's spot on the rail. Desktop: wall ride down the right side, body sideways to the left of the line.
-    // Phones (flat): grinding along the bottom, standing upright on the line.
+    const low = y + h;
+    const overForm = small && low > formAt.top && low - TO_TOP_REACH < formAt.bottom;
+    flag(
+      els.toTop,
+      "show",
+      ts >= 0.99 && !stunt.state.locked && !overForm && (p > motion.rail.backToStartFrom || scrollingUp),
+    );
+    // the runner's spot on the rail. Desktop: running down the road on the right, body sideways.
+    // Phones (flat): running along the bottom, upright on the line.
     const flat = geo.flat;
     if (flat) rail.track();
     const { x: railX, y: railY } = rail.at(pr);
 
     const Sr = small ? S.rail.mobile : S.rail.desktop;
-    const riderLen = S.height * Sr;
+    const runnerLen = S.height * Sr;
     const T = els.thumb;
     if (flat) {
-      setStyle(T, "transform", `translate(${(railX - 22).toFixed(1)}px, ${(railY - riderLen - 10).toFixed(1)}px)`);
+      setStyle(T, "transform", `translate(${(railX - 22).toFixed(1)}px, ${(railY - runnerLen - 10).toFixed(1)}px)`);
       setStyle(T, "width", "44px");
-      setStyle(T, "height", (riderLen + 18).toFixed(1) + "px");
+      setStyle(T, "height", (runnerLen + 18).toFixed(1) + "px");
     } else {
-      setStyle(T, "transform", `translate(${(railX - 14).toFixed(1)}px, ${(railY - 28).toFixed(1)}px)`);
-      setStyle(T, "width", (riderLen + 26).toFixed(1) + "px");
+      setStyle(T, "transform", `translate(${(railX - 10).toFixed(1)}px, ${(railY - 28).toFixed(1)}px)`);
+      setStyle(T, "width", (runnerLen + 26).toFixed(1) + "px");
       setStyle(T, "height", "");
     }
     const drag = rail.state.drag;
     const showBubble = !!drag || els.thumb.matches(":hover") || document.activeElement === els.thumb;
     flag(els.bubble, "show", live && showBubble);
     if (showBubble) {
-      setText(els.bubble, `${cur.title} · ${pct}%`);
+      setText(els.bubble, `${cur.title} · ${km}`);
       const bw = els.bubble.offsetWidth;
       setStyle(
         els.bubble,
         "transform",
         flat
-          ? `translate(${clamp(railX - bw / 2, 8, w - bw - 8).toFixed(1)}px, ${(railY - riderLen - 40).toFixed(1)}px)`
+          ? `translate(${clamp(railX - bw / 2, 8, w - bw - 8).toFixed(1)}px, ${(railY - runnerLen - 40).toFixed(1)}px)`
           : `translate(${(railX - bw - 22).toFixed(1)}px, ${(railY - 13).toFixed(1)}px)`,
       );
     }
     if (live && !hintAt) hintAt = now;
-    flag(els.hint, "show", live && !rail.state.used && now - hintAt < motion.rail.hintFor && !small);
+    // near the end the hint would land on the readout and the back-to-start button
+    flag(els.hint, "show", live && !rail.state.used && now - hintAt < motion.rail.hintFor && !small && pr < 0.85);
     setStyle(
       els.hint,
       "transform",
-      `translate(${(railX - 110).toFixed(1)}px, ${(railY + 22).toFixed(1)}px) rotate(-6deg)`,
+      `translate(${(railX + 20).toFixed(1)}px, ${(railY + 30).toFixed(1)}px) rotate(-6deg)`,
     );
 
     /* speed lines */
@@ -404,8 +434,8 @@ export function startRide(els: RideElements): () => void {
       for (let i = 0; i < n; i++) {
         const pink = Math.random() < 0.3;
         fx.streak(
-          flat ? railX + rnd(-10, 10) : rnd(railX + 6, railX + riderLen),
-          flat ? rnd(railY - riderLen, railY - 6) : railY + rnd(-10, 10),
+          flat ? railX + rnd(-10, 10) : rnd(railX + 6, railX + runnerLen),
+          flat ? rnd(railY - runnerLen, railY - 6) : railY + rnd(-10, 10),
           clamp(sp * 4, 24, 150),
           dir,
           pink ? colors.pink : colors.ink,
@@ -418,7 +448,7 @@ export function startRide(els: RideElements): () => void {
       if (sp > SL.whoosh && Math.random() < 0.6) {
         if (flat) {
           fx.streak(rnd(0, w), railY + rnd(8, 16), rnd(80, 200), dir, colors.ink, 1.5, 0.35, true, axis);
-          fx.streak(rnd(0, w), railY - riderLen - rnd(10, 30), rnd(80, 200), dir, colors.ink, 1.5, 0.35, true, axis);
+          fx.streak(rnd(0, w), railY - runnerLen - rnd(10, 30), rnd(80, 200), dir, colors.ink, 1.5, 0.35, true, axis);
         } else {
           fx.streak(rnd(railX - 60, railX - 18), rnd(0, h), rnd(80, 260), dir, colors.ink, 1.5, 0.35, true, axis);
           fx.streak(rnd(w - 16, w - 4), rnd(0, h), rnd(80, 260), dir, colors.ink, 1.5, 0.35, true, axis);
@@ -426,7 +456,7 @@ export function startRide(els: RideElements): () => void {
       }
     }
 
-    /* skater */
+    /* runner */
     if (dock) {
       const hs = small ? S.heroMobile : S.hero;
       const Sh = clamp(Math.min(w * hs.vw, "vh" in hs ? h * hs.vh : Infinity), hs.min, hs.max);
@@ -441,17 +471,21 @@ export function startRide(els: RideElements): () => void {
         const k = clamp((now - intro.start) / I.duration);
         hx = lerp(-Sh * I.startOffset, d.left, 1 - Math.pow(1 - k, I.easePower));
         const ph = I.phases;
-        if (k < ph.pushEnd) {
-          target = push((k / ph.pushEnd) * I.pushes * Math.PI * 2);
-          plantTo = 0; // the pushing skate lifts off
-        } else if (k < ph.glideEnd) target = POSES.glide;
-        else if (k < ph.driftEnd) {
-          target = POSES.drift;
+        if (k < ph.runEnd) {
+          const step = (hx + Sh * I.startOffset) / (Sh * I.stride);
+          target = run(step * Math.PI * 2, 1 - k);
+          plantTo = 0;
+          // a little dust at every footfall
+          if (Math.floor(step * 2) !== footfall) {
+            footfall = Math.floor(step * 2);
+            fx.puff(hx - Sh * 0.2, groundY - 4, 1, (Sh / S.hero.max) * 0.5);
+          }
+        } else if (k < ph.brakeEnd) {
+          target = POSES.brake;
           fx.skid(hx - Sh * 0.3, hx + Sh * 0.3, groundY - 3);
-          if (Math.random() < motion.drift.smoke) fx.puff(hx + rnd(-0.4, 0.4) * Sh, groundY - 6, 1, Sh / S.hero.max);
-          if (Math.random() < motion.drift.sparks) fx.spark(hx + rnd(-0.3, 0.3) * Sh, groundY - 4, 1);
+          if (Math.random() < motion.brake.dust) fx.puff(hx + rnd(0, 0.5) * Sh, groundY - 6, 1, Sh / S.hero.max);
         }
-        stiff = k < ph.pushEnd ? S.springs.push : S.springs.glide;
+        stiff = k < ph.runEnd ? S.springs.run : S.springs.brake;
         const front = hx + Sh * I.revealLead;
         // in reading order: each waits for the one before it (on phones the last name hangs under the first, left of its end)
         letters.forEach((l, i) => {
@@ -474,32 +508,41 @@ export function startRide(els: RideElements): () => void {
             };
       }
 
-      // stunt: crouch, jump with a 360, land on the rail (a wall ride on desktop, a grind on phones)
+      // stunt: crouch, one big leap, land running on the road (sideways down the right on desktop, upright on phones)
       const M = motion.stunt;
       const e1 = clamp(ts / M.crouchEnd),
         e2 = clamp((ts - M.crouchEnd) / (1 - M.crouchEnd)),
         ef = ease(e2);
       dragW = lerp(dragW, drag ? 1 : 0, damp(10, dt));
       const speed = clamp(Math.abs(vel) / 40);
-      const railPose = mix(mix(POSES.ride, POSES.speed, speed), POSES.grab, dragW);
-      if (!reduce && !drag) railPose.nod = Math.sin(now / S.nodPeriod) * 0.05 * (1 - speed);
+      // running while the page moves, waiting on the spot while it doesn't
+      going = lerp(going, Math.abs(vel) > 0.4 ? 1 : 0, damp(8, dt));
+      stride += dt * going * lerp(S.cadence.jog, S.cadence.sprint, speed) * Math.PI * 2;
+      const railPose = mix(mix(POSES.ready, run(stride, speed), reduce ? 0 : going), POSES.grab, dragW);
+      if (!reduce && !drag) railPose.nod = Math.sin(now / S.nodPeriod) * 0.05 * (1 - going);
+      if (ts >= 1) {
+        stiff = going > 0.3 ? S.springs.run : S.springs.rail;
+        plantTo = 1 - going;
+      }
       if (now < cheerUntil && !drag) {
         Object.assign(railPose, mix(railPose, POSES.cheer, 0.9));
         railPose.lift = Math.abs(Math.sin(now / 130)) * 0.35;
       }
       if (ts > 0.001) {
         if (ts < M.crouchEnd) target = mix(target, POSES.crouch, ease(e1));
-        else if (e2 < M.tuckEnd) target = mix(POSES.crouch, POSES.tuck, ease(e2 / M.tuckEnd));
-        else target = mix(POSES.tuck, railPose, ease((e2 - M.tuckEnd) / (1 - M.tuckEnd)));
-        stiff = S.springs.stunt;
-        // skates leave the ground through the tuck and settle back onto the rail
-        plantTo =
-          ts < M.crouchEnd ? 1 : e2 < M.tuckEnd ? 1 - ease(e2 / M.tuckEnd) : ease((e2 - M.tuckEnd) / (1 - M.tuckEnd));
+        else if (e2 < M.leapEnd) target = mix(POSES.crouch, POSES.leap, ease(Math.min(1, (e2 / M.leapEnd) * 2)));
+        else target = mix(POSES.leap, railPose, ease((e2 - M.leapEnd) / (1 - M.leapEnd)));
+        if (ts < 1) {
+          stiff = S.springs.stunt;
+          // the shoes leave the ground through the leap and settle back onto the road
+          plantTo =
+            ts < M.crouchEnd ? 1 : e2 < M.leapEnd ? 1 - ease(e2 / M.leapEnd) : ease((e2 - M.leapEnd) / (1 - M.leapEnd));
+        }
       }
 
       const scale = lerp(Sh, Sr, ef);
-      const x = lerp(hx, flat ? railX : railX + 2, ef);
-      let yy = lerp(groundY, flat ? railY - 2 : railY, ef) - Math.sin(Math.PI * e2) * h * M.arcHeight;
+      const x = lerp(hx, flat ? railX : railX + ROAD.desktop / 2, ef);
+      let yy = lerp(groundY, flat ? railY - ROAD.phone / 2 : railY, ef) - Math.sin(Math.PI * e2) * h * M.arcHeight;
       const roll = flat ? 0 : ef; // how far he has turned onto his side
       const top = yy - S.height * scale * Math.cos((roll * Math.PI) / 2) * 0.95;
       if (top < M.topClearance) yy += M.topClearance - top;
@@ -511,10 +554,10 @@ export function startRide(els: RideElements): () => void {
       if (!lookable) mouse.armed = false;
       let follow = mouse.on && mouse.armed && standing;
       if (mouse.on && mouse.armed && riding) {
-        const hd = skater.headScreen();
+        const hd = runner.headScreen();
         follow = Math.hypot(mouse.x - hd.x, mouse.y - hd.y) < S.look.railRadius;
       }
-      const pitch = skater.look(follow ? mouse.x : null, mouse.y, dt, reduce);
+      const pitch = runner.look(follow ? mouse.x : null, mouse.y, dt, reduce);
       // the pitch eases back to level by itself, so it applies whenever he can look
       if (standing || riding)
         target = {
@@ -525,11 +568,11 @@ export function startRide(els: RideElements): () => void {
 
       const pz = reduce ? target : spring(target, dt, stiff);
       plant = reduce ? plantTo : lerp(plant, plantTo, damp(S.plantRate, dt));
-      skater.apply(pz, plant);
+      runner.apply(pz, plant);
       // scrolling up the rail he turns round to face the way he rides (squashed through edge-on, like a cut-out)
       face = lerp(face, faceDir < 0 && ts >= 1 ? Math.PI : 0, damp(7, dt));
       const lean = ts >= 1 && !reduce ? clamp(vel * 0.003, -0.15, 0.15) : 0;
-      skater.place(x, yy, scale, reduce ? 0 : ef * Math.PI * 2 * M.spins, (Math.PI / 2) * roll - lean, Math.cos(face));
+      runner.place(x, yy, scale, (Math.PI / 2) * roll - lean, Math.cos(face));
     }
     fx.draw(dt);
     raf = requestAnimationFrame(frame);
@@ -554,7 +597,7 @@ export function startRide(els: RideElements): () => void {
     stunt.destroy();
     rail.destroy();
     ctx.lenis?.destroy();
-    skater.dispose();
+    runner.dispose();
     resetReveal();
   };
 }

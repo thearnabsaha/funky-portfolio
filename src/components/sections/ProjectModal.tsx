@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useEffectEvent, useId, useRef } from "react";
 import type { KeyboardEvent, MouseEvent } from "react";
 import { createPortal } from "react-dom";
 import type { Project } from "@/types/content";
@@ -22,8 +22,9 @@ export default function ProjectModal({ project: p, onClose }: { project: Project
   const router = useRouter();
   /** true while the history entry this modal pushed is still the current one */
   const pushed = useRef(false);
-  const onCloseRef = useRef(onClose);
-  onCloseRef.current = onClose;
+  /** the pending "remove our history entry" from the last cleanup */
+  const unpush = useRef(0);
+  const closeFromBack = useEffectEvent(onClose);
 
   useEffect(() => {
     const d = ref.current!;
@@ -32,11 +33,13 @@ export default function ProjectModal({ project: p, onClose }: { project: Project
     d.querySelector<HTMLElement>("[data-close]")?.focus({ preventScroll: true });
     // The Back button closes the modal instead of leaving the page: the modal owns one history entry (same URL; the
     // router's own state is copied so it doesn't treat the entry as foreign and reload).
-    window.history.pushState({ ...window.history.state, modal: true }, "");
+    // React's dev-only double mount runs the cleanup and then this again: keep the entry instead of going back.
+    window.clearTimeout(unpush.current);
+    if (!pushed.current) window.history.pushState({ ...window.history.state, modal: true }, "");
     pushed.current = true;
     const onPop = () => {
       pushed.current = false;
-      onCloseRef.current();
+      closeFromBack();
     };
     window.addEventListener("popstate", onPop);
     return () => {
@@ -44,10 +47,12 @@ export default function ProjectModal({ project: p, onClose }: { project: Project
       d.close();
       document.documentElement.removeAttribute("data-modal");
       // closed with ✕, Esc or the backdrop: remove our entry again so Back goes where it did before
-      if (pushed.current) {
+      // (on the next tick, so a remount can cancel it)
+      unpush.current = window.setTimeout(() => {
+        if (!pushed.current) return;
         pushed.current = false;
         window.history.back();
-      }
+      });
     };
   }, []);
 
@@ -96,7 +101,7 @@ export default function ProjectModal({ project: p, onClose }: { project: Project
           <h3 id={titleId}>{p.name}</h3>
         </div>
         <button type="button" data-close="" className={s.close} onClick={onClose}>
-          ✕ <span>{labels.deckClose}</span>
+          ✕ <span>{labels.bibClose}</span>
         </button>
       </header>
 
@@ -133,11 +138,11 @@ export default function ProjectModal({ project: p, onClose }: { project: Project
         )}
 
         <dl className={s.story}>
-          <dt>{labels.deckResult[0]}</dt>
+          <dt>{labels.bibResult[0]}</dt>
           <dd>{p.problem}</dd>
-          <dt>{labels.deckResult[1]}</dt>
+          <dt>{labels.bibResult[1]}</dt>
           <dd>{p.built}</dd>
-          <dt>{labels.deckResult[2]}</dt>
+          <dt>{labels.bibResult[2]}</dt>
           <dd>
             <b className={s.num}>{p.result.value}</b>
             {p.result.unit}
@@ -168,17 +173,17 @@ export default function ProjectModal({ project: p, onClose }: { project: Project
       <footer className={s.foot}>
         {p.live && (
           <a href={p.live} target="_blank" rel="noopener" data-primary="">
-            {labels.deckLinks.live} ↗
+            {labels.bibLinks.live} ↗
           </a>
         )}
         {p.demo && (
           <a href={p.demo} target="_blank" rel="noopener">
-            {labels.deckLinks.demo} ↗
+            {labels.bibLinks.demo} ↗
           </a>
         )}
         {p.repo ? (
           <a href={p.repo} target="_blank" rel="noopener">
-            {labels.deckLinks.repo} ↗
+            {labels.bibLinks.repo} ↗
           </a>
         ) : p.pageLabel ? null : (
           <span className={s.private}>{p.privateNote ?? labels.privateRepo}</span>

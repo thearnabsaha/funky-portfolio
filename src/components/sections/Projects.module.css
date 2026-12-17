@@ -1,44 +1,42 @@
-.decks {
-  /* deck width before the phone zoom; DeckRow reads it to fit the row */
-  --deck-w: 184px;
+/* the race bibs: a grid on wide screens, a sideways row on phones */
+.bibs {
+  /* bib width before the phone zoom; BibRow reads it to fit the row */
+  --bib-w: 250px;
   list-style: none;
   margin: 0;
-  display: flex;
-  gap: 26px;
-  overflow-x: auto;
   padding: 14px 4px 30px;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: thin;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--bib-w), 1fr));
+  gap: 40px 28px;
 }
-.decks > li {
-  flex: 0 0 auto;
-  scroll-snap-align: start;
-}
-/* phones: the row runs edge to edge like the wheel strips, so the next deck peeks in at the screen edge */
 @media (max-width: 700px) {
-  .decks {
+  /* the row runs edge to edge like the stopwatch strips, so the next bib peeks in at the screen edge */
+  .bibs {
+    display: flex;
+    gap: 22px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
     margin-inline: calc(-1 * var(--gutter)) calc(-1 * var(--content-right));
     padding-inline: calc(var(--gutter) + 4px) var(--content-right);
     scroll-padding-inline: calc(var(--gutter) + 4px);
-    /* swipe only, like the wheel strips; desktop keeps its thin scrollbar for mouse users */
     scrollbar-width: none;
   }
-  .decks::-webkit-scrollbar {
+  .bibs::-webkit-scrollbar {
     display: none;
   }
-  /* scaled by DeckRow so a partial deck always shows at the edge */
-  .decks > li {
-    zoom: var(--deck-zoom, 1);
+  /* scaled by BibRow so a partial bib always shows at the edge */
+  .bibs > li {
+    flex: 0 0 var(--bib-w);
+    scroll-snap-align: start;
+    zoom: var(--bib-zoom, 1);
   }
 }
 
-.deck {
+.bib {
   position: relative;
-  width: var(--deck-w);
-  height: 560px;
-  perspective: 1400px;
+  height: 100%;
 }
-.flip {
+.open {
   display: block;
   width: 100%;
   height: 100%;
@@ -46,85 +44,90 @@
   border: 0;
   padding: 0;
   cursor: pointer;
-  text-align: left;
+  text-align: center;
+  color: var(--ink);
 }
+/* hung from its pins: it swings from the top edge on hover; BibRow plays the same pose on entry via data-nudge */
 .inner {
   display: block;
   position: relative;
-  width: 100%;
   height: 100%;
-  transform-style: preserve-3d;
-  transition: transform 0.7s cubic-bezier(0.3, 1.3, 0.5, 1);
+  transform-origin: 50% 0;
+  transition: transform 0.6s cubic-bezier(0.3, 1.8, 0.5, 1);
 }
-/* hover tilt; DeckRow plays the same pose on entry via data-nudge */
-.flip:hover .inner,
-.deck[data-nudge] .inner {
-  transform: rotate(-3deg) translateY(-8px);
+.bibs > li:nth-child(odd) .inner {
+  transform: rotate(-0.8deg);
 }
-/* the deck in the row is lifted out while it's open (Deck flies a copy to the spotlight) */
-.deck[data-lifted] .flip {
-  visibility: hidden;
+.bibs > li:nth-child(even) .inner {
+  transform: rotate(0.7deg);
+}
+@media (hover: hover) {
+  .bibs > li .open:hover .inner {
+    transform: rotate(-3deg) translateY(-4px);
+  }
+}
+.bibs > li .bib[data-nudge] .inner {
+  transform: rotate(-3deg) translateY(-4px);
 }
 
 :global(html[data-modal]) {
   overflow: hidden;
 }
-.face {
-  display: block;
-  position: absolute;
-  inset: 0;
-  border-radius: 92px / 80px;
+/* the sheet: coated paper with soft creases */
+.sheet {
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
   border: 3px solid var(--ink);
+  border-radius: 12px;
   overflow: hidden;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
   box-shadow: 6px 6px 0 var(--ink);
+  color: var(--bib-title);
+  /* ink under the header and the bottom strip, so no bib colour shines through at the rounded corners */
+  background:
+    linear-gradient(var(--ink) 0 0) top / 100% 24px no-repeat,
+    linear-gradient(var(--ink) 0 0) bottom / 100% 40px no-repeat,
+    linear-gradient(101deg, transparent 31%, rgb(255 255 255 / 0.28) 32%, transparent 39%),
+    linear-gradient(76deg, transparent 66%, rgb(0 0 0 / 0.06) 67%, transparent 74%),
+    var(--bib-bg);
+  background-clip: padding-box;
 }
-
-/* ---------- front: cover art ---------- */
-/* title up top, the project's illustration (DeckArt), then the tag on a solid band. Paint comes from the
-   project's colors (--deck-*), set inline by Deck. */
-.front {
-  background: var(--deck-bg);
-}
-/* the title sits centred in the space between the top bolts and the art, whatever its size or line count */
-.title {
-  position: absolute;
-  left: 12px;
-  right: 12px;
-  top: 84px;
-  height: 106px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  text-align: center;
-  font-family: var(--font-display);
-  line-height: 0.9;
-  color: var(--deck-title);
-  text-shadow: 2px 2px 0 var(--deck-shadow);
-}
-.title > span {
-  display: block;
+.event {
+  font: 600 12px/1 var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 13px 46px 11px;
+  background: var(--bib-band);
+  color: var(--bib-band-text);
+  border-bottom: 3px solid var(--ink);
   white-space: nowrap;
 }
+.middle {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 132px;
+  align-items: center;
+  padding: 16px 14px 6px;
+}
+.number {
+  font: 400 76px/0.9 var(--font-display);
+  letter-spacing: -0.04em;
+  text-shadow: 3px 3px 0 var(--bib-shadow);
+}
 .art {
-  position: absolute;
-  left: 18px;
-  top: 198px;
-  width: calc(100% - 36px);
-  height: 178px;
+  width: 132px;
+  height: 160px;
   overflow: visible;
 }
 /* the same pill as the hero's "open to work" */
 .live {
   position: absolute;
-  top: 382px;
-  right: 16px;
-  z-index: 3;
+  left: 16px;
+  top: 14px;
   display: flex;
   align-items: center;
   gap: 6px;
-  font: 600 10px/1 var(--font-mono);
+  font: 600 11px/1 var(--font-mono);
   letter-spacing: 0.14em;
   background: var(--ink);
   color: var(--acid);
@@ -138,38 +141,44 @@
   border-radius: 50%;
   background: var(--acid);
 }
-.band {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 414px;
-  height: 64px;
+.title {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 84px;
+  padding: 4px 10px 12px;
+  font-family: var(--font-display);
+  line-height: 0.95;
+  text-shadow: 2px 2px 0 var(--bib-shadow);
+}
+.title > span {
+  display: block;
+  white-space: nowrap;
+}
+/* the tear-off strip under the perforation */
+.strip {
   display: grid;
-  place-content: center;
-  gap: 6px;
-  padding: 0 20px;
-  text-align: center;
-  background: var(--deck-band);
-  color: var(--deck-band-text);
-  border-block: 3px solid var(--ink);
-}
-.tag {
+  place-items: center;
+  min-height: 66px;
+  padding: 12px 16px;
+  background: var(--white);
+  color: var(--ink);
+  border-top: 3px dashed var(--ink);
   font: 600 14.5px/1.25 var(--font-body);
-  text-wrap: balance;
   font-stretch: 95%;
+  text-wrap: balance;
 }
-.bolts {
+.pin {
   position: absolute;
-  left: 50%;
-  width: 22px;
-  height: 22px;
-  transform: translateX(-50%);
-  z-index: 3;
-  background: radial-gradient(circle, var(--bolt, var(--ink)) 3px, transparent 3.6px) 0 0 / 11px 11px;
+  width: 46px;
+  top: 8px;
 }
-.top {
-  top: 58px;
+.pinLeft {
+  left: -6px;
+  rotate: -14deg;
 }
-.bottom {
-  bottom: 50px;
+.pinRight {
+  right: -6px;
+  rotate: 14deg;
+  scale: -1 1;
 }

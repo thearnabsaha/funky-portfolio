@@ -43,6 +43,26 @@ function Ring() {
   );
 }
 
+/** an empty pocket: the outline of a card and a medal still to be won */
+function Ghost() {
+  return (
+    <svg className={s.ghost} viewBox="0 0 250 357" aria-hidden="true" focusable="false">
+      <g fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M74 60L106 118M100 60L118 104M176 60L144 118M150 60L132 104" />
+        <circle cx="125" cy="168" r="54" />
+        <circle cx="125" cy="168" r="44" strokeDasharray="4 8" />
+      </g>
+      <text x="125" y="184" textAnchor="middle" fontFamily="var(--font-display)" fontSize="44" fill="currentColor">
+        ?
+      </text>
+      <text x="125" y="276" textAnchor="middle" fontFamily="var(--font-display)" fontSize="22" fill="currentColor">
+        NEXT RACE
+      </text>
+      <path d="M64 298H186M88 314H162" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 /** the open page's turned-up corner: grab it and drag toward the rings to turn the page */
 function Corner() {
   return (
@@ -96,7 +116,7 @@ export default function CardBinder({ children, perPage = 4 }: { children: ReactN
 
   useEnter(ref, motion.holo.enterAt, (root, dir) => {
     const H = motion.holo;
-    const cards = [...root.querySelectorAll<HTMLElement>("article")];
+    const cards = [...root.querySelectorAll<HTMLElement>(`.${s.card}`)];
     if (dir < 0) cards.reverse(); // scrolling up: the wave starts from the last card
     const timers = cards.flatMap((card, i) => [
       window.setTimeout(() => {
@@ -341,7 +361,14 @@ export default function CardBinder({ children, perPage = 4 }: { children: ReactN
               // flippable pages: only the open one is reachable; the sheet shows (and lets you reach) every page
               inert={paged && i !== page}
             >
-              <ul className={s.pockets}>{cards}</ul>
+              <ul className={s.pockets}>
+                {cards}
+                {Array.from({ length: perPage - cards.length }, (_, k) => (
+                  <li key={`empty-${k}`} aria-hidden="true">
+                    <Ghost />
+                  </li>
+                ))}
+              </ul>
               <Corner />
             </div>
           ))}

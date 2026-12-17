@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { checkpointNumber, getCheckpoint, labels } from "@/config/sections";
 import s from "./Section.module.css";
 
-/** A checkpoint section: the real title big, the skate alias as a sticker. */
+/** A checkpoint section: the real title big, the race alias as a sticker. */
 export default function Section({
   id,
   children,

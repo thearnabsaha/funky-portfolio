@@ -24,7 +24,7 @@ const paths: Partial<Record<IconName, { d: string; stroke?: boolean }>> = {
 };
 
 /** Small line/solid icons for the contact board (brand marks for LinkedIn, GitHub and X link to the profiles). */
-export default function ParkIcon({ name }: { name: IconName }) {
+export default function ContactIcon({ name }: { name: IconName }) {
   const p = paths[name];
   if (!p) return null;
   return (

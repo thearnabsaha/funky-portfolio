@@ -8,38 +8,46 @@ export const dynamic = "force-static";
 const size = { width: 64, height: 64 };
 
 /**
- * Favicon: the AS monogram, set in the hero's display face: white letters with an ink outline (crisp
- * on light and dark tab bars alike) and the hero name's pink offset shadow, on a transparent background. Bowlby One is read from a vendored TTF at build time (the image renderer can't
- * read the woff2 next/font serves); nothing extra ships to visitors.
+ * Favicon: a race bib with the AS monogram in the hero's display face, pinned at its corners. Bowlby One is read from
+ * a vendored TTF at build time (the image renderer can't read the woff2 next/font serves); nothing extra ships.
  */
 export async function GET() {
   const bowlby = await readFile(join(process.cwd(), "src/assets/fonts/BowlbyOne-Regular.ttf"));
   const initials = site.name.first[0] + site.name.last[0];
   return new ImageResponse(
-    <div
-      style={{
-        width: 64,
-        height: 64,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        background: "transparent",
-      }}
-    >
-      <span
+    <div style={{ width: 64, height: 64, display: "flex", alignItems: "center", justifyContent: "center" }}>
+      <div
         style={{
-          fontFamily: "Bowlby One",
-          fontSize: 35,
-          lineHeight: 1,
-          letterSpacing: -2,
-          color: colors.white,
-          WebkitTextStroke: `3px ${colors.ink}`,
-          textShadow: `3px 3px 0 ${colors.pink}`,
-          marginTop: 4,
+          width: 62,
+          height: 54,
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          background: colors.white,
+          border: `4px solid ${colors.ink}`,
+          borderRadius: 9,
+          overflow: "hidden",
         }}
       >
-        {initials}
-      </span>
+        <div
+          style={{
+            width: "100%",
+            height: 13,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            padding: "0 5px",
+            background: colors.pink,
+          }}
+        >
+          {[0, 1].map((i) => (
+            <div key={i} style={{ width: 6, height: 6, borderRadius: 3, background: colors.ink }} />
+          ))}
+        </div>
+        <span style={{ fontFamily: "Bowlby One", fontSize: 29, lineHeight: 1, letterSpacing: -2, color: colors.ink }}>
+          {initials}
+        </span>
+      </div>
     </div>,
     { ...size, fonts: [{ name: "Bowlby One", data: bowlby, weight: 400, style: "normal" }] },
   );

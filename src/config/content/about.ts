@@ -7,7 +7,7 @@
 export const about = {
   tape: "Extra",
   title: "My story",
-  alias: "off the board",
+  alias: "off the course",
   paragraphs: [
     "I grew up in India, studied computer science at IIEST Shibpur, and then spent two and a half years at PwC building products for colleagues around the world.",
     // GUESS: "next chapter", "settling in", "learning German" (CV says German B1)

@@ -4,7 +4,9 @@ import Link from "next/link";
 import type { PointerEvent } from "react";
 import type { Certificate } from "@/types/content";
 import { motion } from "@/config/motion";
+import { medalColors } from "@/config/theme";
 import { issuerLogos, type LogoArt } from "@/config/issuerLogos";
+import s from "./Certificates.module.css";
 
 /** an issuer's mark in its own colours: filled shapes, and lines for the parts drawn as outlines */
 function Logo({ art }: { art: LogoArt }) {
@@ -33,12 +35,57 @@ function Logo({ art }: { art: LogoArt }) {
     </svg>
   );
 }
-import s from "./Certificates.module.css";
+
+const RIBBON = { ai: "var(--blue)", ops: "var(--pink)", be: "var(--blue)" };
+
+/** The certificate as a finisher medal on its ribbon, the exam code struck on the face. */
+function Medal({ cert: c }: { cert: Certificate }) {
+  const [face, edge] = medalColors[c.medal];
+  const lines = c.art.split("\n");
+  const size = Math.min(25, 92 / (Math.max(...lines.map((l) => l.length)) * 0.82));
+  const ink = { stroke: "var(--ink)", strokeWidth: 3, strokeLinejoin: "round" } as const;
+  return (
+    <svg className={s.medal} viewBox="0 0 160 160">
+      {/* the straps run up past the card's window, which clips them */}
+      {[1, -1].map((side) => (
+        <g key={side} transform={side < 0 ? "translate(160 0) scale(-1 1)" : undefined}>
+          <path d="M-8 -100H28L94 44L72 54Z" fill={RIBBON[c.type]} {...ink} />
+          <path d="M5 -100H15L86 48L80 50Z" fill="var(--white)" />
+        </g>
+      ))}
+      <rect x="66" y="36" width="28" height="13" rx="5" fill={edge} {...ink} />
+      <circle cx="80" cy="102" r="56" fill={edge} {...ink} />
+      <circle cx="80" cy="102" r="48" fill={face} stroke="var(--ink)" strokeWidth="2" />
+      {/* laurel around the lower half */}
+      {[1, -1].map((side) =>
+        [124, 145, 166].map((a) => (
+          <ellipse
+            key={`${side}${a}`}
+            cx="80"
+            cy="62"
+            rx="3.6"
+            ry="7.4"
+            fill={edge}
+            transform={`rotate(${side * a} 80 102) rotate(${side * 62} 80 62)`}
+          />
+        )),
+      )}
+      <path d="M62 72A36 36 0 0 1 92 64" stroke="var(--white)" strokeWidth="4" strokeLinecap="round" fill="none" />
+      <g fontFamily="var(--font-display)" fontSize={size} textAnchor="middle" fill="var(--ink)">
+        {lines.map((l, i) => (
+          <text key={l} x="80" y={102 + size * 0.36 + (i - (lines.length - 1) / 2) * size * 1.02}>
+            {l}
+          </text>
+        ))}
+      </g>
+    </svg>
+  );
+}
 
 /** Holo trading card that tilts toward the pointer. Writes CSS vars directly: no re-render per move. */
 export default function Card({ cert: c, number }: { cert: Certificate; number: string }) {
   const onMove = (e: PointerEvent<HTMLElement>) => {
-    // tilt follows a mouse only; on touch the finger is swiping the deck
+    // tilt follows a mouse only; on touch the finger is swiping the bib
     if (e.pointerType !== "mouse" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const el = e.currentTarget,
       r = el.getBoundingClientRect();
@@ -80,19 +127,7 @@ export default function Card({ cert: c, number }: { cert: Certificate; number: s
           <span>{c.hours ?? c.type.toUpperCase()}</span>
         </header>
         <div className={s.art} aria-hidden="true">
-          {/* sized to the card: the longest line fills the width (the art box is a size container), up to 38px, or 24px on two lines */}
-          <span
-            style={{
-              fontSize:
-                "min(" +
-                (c.art.includes("\n") ? 24 : 38) +
-                "px, calc(100cqi / " +
-                Math.max(...c.art.split("\n").map((l) => l.length)) * 0.85 +
-                "))",
-            }}
-          >
-            {c.art}
-          </span>
+          <Medal cert={c} />
           {c.full && <small>{c.full.replace(/^(AWS Certified |Microsoft Certified: )/, "")}</small>}
         </div>
         <p className={s.move}>

@@ -6,6 +6,7 @@ export const certificates: Certificate[] = [
     type: "ai",
     rare: true,
     slug: "aws-aip-c01",
+    medal: "gold",
     name: "AWS GenAI Developer – Pro",
     full: "AWS Certified Generative AI Developer – Professional",
     logo: "aws",
@@ -18,6 +19,7 @@ export const certificates: Certificate[] = [
   {
     type: "ops",
     slug: "aws-saa",
+    medal: "silver",
     name: "AWS Solutions Architect",
     full: "AWS Certified Solutions Architect – Associate",
     logo: "aws",
@@ -30,6 +32,7 @@ export const certificates: Certificate[] = [
   {
     type: "ops",
     slug: "aws-ccp",
+    medal: "bronze",
     name: "AWS Cloud Practitioner",
     full: "AWS Certified Cloud Practitioner",
     logo: "aws",
@@ -42,6 +45,7 @@ export const certificates: Certificate[] = [
   {
     type: "be",
     slug: "az-204",
+    medal: "silver",
     name: "Azure Developer Associate",
     full: "Microsoft Certified: Azure Developer Associate",
     logo: "microsoft",
@@ -54,6 +58,7 @@ export const certificates: Certificate[] = [
   {
     type: "ops",
     slug: "az-104",
+    medal: "silver",
     name: "Azure Admin Associate",
     full: "Microsoft Certified: Azure Administrator Associate",
     logo: "microsoft",
@@ -66,6 +71,7 @@ export const certificates: Certificate[] = [
   {
     type: "be",
     slug: "az-900",
+    medal: "bronze",
     name: "Azure Fundamentals",
     full: "Microsoft Certified: Azure Fundamentals",
     logo: "microsoft",

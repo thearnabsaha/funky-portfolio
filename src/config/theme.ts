@@ -2,7 +2,7 @@ import type { ThemeColor } from "@/types/content";
 
 /**
  * Single source of truth for the palette and shared visual tokens.
- * Rendered as CSS custom properties in app/layout.tsx (the rider's art paints with them) and imported directly
+ * Rendered as CSS custom properties in app/layout.tsx (the runner's art paints with them) and imported directly
  * by the fx canvas, so one edit recolors everything.
  */
 export const colors: Record<ThemeColor, string> = {
@@ -19,54 +19,54 @@ export const colors: Record<ThemeColor, string> = {
 };
 
 /**
- * The rider's palette (rendered as --rider-* variables; RideLayer.module.css paints the art with them). `far` is the
- * back arm, leg and skate: a touch darker than the near side so it reads as behind.
+ * The runner's palette (rendered as --runner-* variables; runnerArt.module.css paints the art with them): acid shoes,
+ * pink vest, dark shorts. `far` is the back arm, leg and shoe: a touch darker than the near side so it reads as behind.
  */
-export const riderColors = {
+export const runnerColors = {
   acid: colors.acid,
   acidShade: "#C6DA00",
   pink: colors.pink,
   pinkShade: "#DC2C89",
-  blue: colors.blue,
-  blueShade: "#1F3CCB",
+  shorts: "#2A2D3A",
+  shortsShade: "#1C1E28",
   skin: "#EDA263",
   skinShade: "#D88C53",
   hair: "#2E1B10",
   hairLight: "#43291A",
   hairDark: "#140A05",
   iris: "#5E3A1F",
-  wheel: colors.acid,
-  wheelShade: "#B4C700",
-  hub: "#8C8475",
-  plate: "#A6A39A",
+  gold: "#FFC83D",
+  goldShade: "#E09A12",
+  ribbon: colors.blue,
   far: {
-    acid: "#DDF600",
-    acidShade: "#BFD400",
-    pink: "#F23A9B",
-    pinkShade: "#CF2880",
-    blue: "#2849F0",
-    blueShade: "#1C37BE",
-    skin: "#E39A5E",
-    wheel: "#DDF600",
-    wheelShade: "#A9BB00",
+    acid: "#CDE300",
+    acidShade: "#AFC300",
+    pink: "#E23390",
+    pinkShade: "#C02577",
+    shorts: "#1F212B",
+    shortsShade: "#15161D",
+    skin: "#D88F54",
   },
 };
 
 /** Card-binder backgrounds per certificate type. */
 export const cardTints = { ai: "#FFD1E8", ops: "#CBD5FF", be: "#F4FFB0", frame: "#F5D90A" };
 
-/** The contact board and the skatepark behind it (rendered as --park-* variables). */
-export const parkColors = {
-  board: "#243A30",
-  cream: "#F1E7CC",
+/** Finisher medals on the certificate cards: face and edge per level. */
+export const medalColors = {
+  gold: ["#FFC83D", "#DE9710"],
+  silver: ["#E6EAF1", "#A4ADBD"],
+  bronze: ["#E8A066", "#B56A32"],
+} as const;
+
+/** The contact board and the finish area behind it (rendered as --arena-* variables). */
+export const arenaColors = {
+  board: "#1E2446",
+  cream: "#F4EEDC",
   bulb: "#FFD56B",
-  leaf: "#7E9A72",
-  leafDark: "#56704F",
-  concrete: "#CDC8BB",
+  road: "#8E8D92",
   steel: "#5C5952",
-  ramp: "#D9D4C8",
-  post: "#8C6440",
-  wood: "#C9A27A",
+  post: "#B9BCC6",
 };
 
 /** The sky across the top of the hero: a pale wash fading into the paper, with soft clouds (0 = plain paper, 1 = full). */
@@ -85,8 +85,8 @@ export const layout = {
   },
   /** right padding that keeps content clear of the rail (on phones the rail is at the bottom: just the gutter) */
   contentRight: { desktop: 150, mobile: 16 },
-  /** phones: decks are scaled (within zoom) so the row shows whole decks plus part of the next one, a swipe cue */
-  deckRow: { peek: { min: 0.25, max: 0.65 }, zoom: { min: 0.8, max: 1.2 } },
+  /** phones: bibs are scaled (within zoom) so the row shows whole bibs plus part of the next one, a swipe cue */
+  bibRow: { peek: { min: 0.25, max: 0.65 }, zoom: { min: 0.8, max: 1.2 } },
   gutter: { desktop: 24, mobile: 16 },
   maxWidth: 1280,
   mobileBreakpoint: 700,
@@ -102,16 +102,16 @@ export function themeCss(): string {
   const t = Object.entries(cardTints)
     .map(([k, v]) => `--card-${k}:${v};`)
     .join("");
-  const { far, ...near } = riderColors;
+  const { far, ...near } = runnerColors;
   const r =
     Object.entries(near)
-      .map(([k, v]) => `--rider-${kebab(k)}:${v};`)
+      .map(([k, v]) => `--runner-${kebab(k)}:${v};`)
       .join("") +
     Object.entries(far)
-      .map(([k, v]) => `--rider-far-${kebab(k)}:${v};`)
+      .map(([k, v]) => `--runner-far-${kebab(k)}:${v};`)
       .join("");
-  const f = Object.entries(parkColors)
-    .map(([k, v]) => `--park-${kebab(k)}:${v};`)
+  const f = Object.entries(arenaColors)
+    .map(([k, v]) => `--arena-${kebab(k)}:${v};`)
     .join("");
   const h = Object.entries(heroSky)
     .map(([k, v]) => `--hero-sky-${kebab(k)}:${v};`)

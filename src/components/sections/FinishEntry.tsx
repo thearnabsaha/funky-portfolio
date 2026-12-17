@@ -4,11 +4,11 @@ import { useRef, type ReactNode } from "react";
 import { motion } from "@/config/motion";
 import { useEnter } from "@/lib/useEnter";
 
-/** Wraps the contact board. On entry the deck swings in to rest against it and the sticker slaps on. */
-export default function ParkEntry({ children, className }: { children: ReactNode; className?: string }) {
+/** Wraps the contact board. On entry the big shoe swings in beside it and the sticker slaps on. */
+export default function FinishEntry({ children, className }: { children: ReactNode; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
-  useEnter(ref, motion.park.enterAt, (el) => {
-    const P = motion.park;
+  useEnter(ref, motion.arena.enterAt, (el) => {
+    const P = motion.arena;
     const lean = el
       .querySelector("[data-lean]")
       ?.animate(

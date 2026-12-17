@@ -64,6 +64,7 @@
 .meta {
   display: flex;
   justify-content: space-between;
+  align-items: baseline;
   gap: 8px;
   font: 600 11px/1.2 var(--font-mono);
   letter-spacing: 0.04em;
@@ -117,6 +118,8 @@
   grid-template-columns: minmax(0, 1fr);
 }
 .brand {
+  display: flex;
+  flex-direction: column;
   border: 3px solid var(--ink);
   background: var(--white);
   box-shadow: 6px 6px 0 var(--ink);
@@ -126,7 +129,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 12px;
+  padding: 30px 20px 16px;
   border-bottom: 3px solid var(--ink);
   background: var(--acid);
 }
@@ -139,6 +142,8 @@
 }
 .brand header a {
   font: 600 13px/1 var(--font-mono);
+  padding-block: 12px;
+  margin-block: -12px;
   color: var(--ink);
 }
 .brand ul {
@@ -151,18 +156,43 @@
 }
 .brand li a {
   display: grid;
-  gap: 4px;
-  padding: 14px 12px;
+  gap: 6px;
+  padding: 20px;
   text-decoration: none;
   color: var(--ink);
 }
 .brand li b {
   font: 800 16px/1.25 var(--font-body);
 }
-.brand li a > span:not(.meta) {
-  font-size: 14px;
-  line-height: 1.45;
-  color: var(--muted);
+.brand .meta {
+  flex-wrap: wrap;
+}
+/* the tent roof hangs a little over both sides of the card */
+.awning {
+  display: block;
+  flex: none;
+  width: calc(100% + 20px);
+  height: 40px;
+  margin: -3px -10px -14px;
+  position: relative;
+  z-index: 1;
+  overflow: visible;
+}
+/* the aid station only appears when the neighbouring card is taller and leaves room for it */
+.spare {
+  flex: 1 1 0;
+  min-height: 0;
+  container-type: size;
+}
+.spare svg {
+  display: none;
+  width: 100%;
+  height: 100%;
+}
+@container (min-height: 130px) {
+  .spare svg {
+    display: block;
+  }
 }
 .foot {
   margin-top: 22px;
@@ -182,7 +212,7 @@
 
 .tag {
   display: inline-block;
-  align-self: flex-start;
+  justify-self: start;
   font: 700 11px/1 var(--font-mono, monospace);
   font-style: normal;
   text-transform: uppercase;

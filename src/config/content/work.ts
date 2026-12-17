@@ -1,4 +1,4 @@
-import type { DeckArt, Project } from "@/types/content";
+import type { BibArt, Project } from "@/types/content";
 
 /**
  * Case studies for the four featured apps (pages at /work/<slug>). Facts come from each repo (README, commits) and the
@@ -24,11 +24,11 @@ export interface CaseStudy {
   /** public repo URL; when missing the page says "private repo" */
   repo?: string;
   shots: { src: string; alt: string }[];
-  /** deck on the home page */
-  deck: {
+  /** bib on the home page */
+  bib: {
     problem: string;
     built: string;
-    art: DeckArt;
+    art: BibArt;
     lines: string[];
     colors: Project["colors"];
     meta: string;
@@ -102,10 +102,11 @@ export const caseStudies: CaseStudy[] = [
       note: "The landing page is public; the app itself needs my login.",
     },
     shots: [],
-    deck: {
-      problem: "My balances are spread across Indian and German accounts, and a Google Sheet was slow and hard to connect to anything.",
+    bib: {
+      problem:
+        "My balances are spread across Indian and German accounts, and a Google Sheet was slow and hard to connect to anything.",
       built: "A Next.js PWA on Neon Postgres, in rupees and euros, with an MCP server.",
-      art: "monitor",
+      art: "finance",
       lines: ["FINANCE", "PRO"],
       colors: { bg: "acid", title: "ink", shadow: "pink", band: "ink", bandText: "paper" },
       meta: "2026",
@@ -231,10 +232,10 @@ export const caseStudies: CaseStudy[] = [
       { src: "/work/fortis-1.webp", alt: "Fortis landing page on a phone: Every lift, itemised." },
       { src: "/work/fortis-2.webp", alt: "Fortis landing page: features and a sample session receipt" },
     ],
-    deck: {
+    bib: {
       problem: "I'm a gym freak and a marathon runner and wanted one place for my lifts and training.",
       built: "A PWA gym log with offline logging, routines, charts, a muscle map and an MCP coach.",
-      art: "upload",
+      art: "gym",
       lines: ["FORTIS"],
       colors: { bg: "pink", title: "ink", shadow: "acid", band: "ink", bandText: "paper" },
       meta: "2026",
@@ -305,10 +306,11 @@ export const caseStudies: CaseStudy[] = [
     live: { url: "https://lifeos-pearl-alpha.vercel.app" },
     repo: "https://github.com/thearnabsaha/lifeos",
     shots: [{ src: "/work/lifeos-1.webp", alt: "LifeOS landing page on a phone: One line. Every hour." }],
-    deck: {
+    bib: {
       problem: "I didn't know where my time was going, and by evening I could not remember what I had done.",
-      built: "A 24-slot daily log that saves offline first, and an MCP link so Muse asks me every hour and logs the answer.",
-      art: "stream",
+      built:
+        "A 24-slot daily log that saves offline first, and an MCP link so Muse asks me every hour and logs the answer.",
+      art: "day",
       lines: ["LIFE", "OS"],
       colors: { bg: "cyan", title: "ink", shadow: "pink", band: "ink", bandText: "paper" },
       meta: "2026",
@@ -386,10 +388,10 @@ export const caseStudies: CaseStudy[] = [
       { src: "/work/klick-1.webp", alt: "Klick landing page on a phone: German that finally clicks." },
       { src: "/work/klick-2.webp", alt: "Klick landing page: how it works in three steps" },
     ],
-    deck: {
+    bib: {
       problem: "I was learning German and kept forgetting words, and wanted active recall like Anki cards.",
       built: "Three games driven by a heat score, plus an MCP server my German bot uses to add words.",
-      art: "lyrics",
+      art: "tiles",
       lines: ["KLICK"],
       colors: { bg: "blue", title: "white", shadow: "ink", band: "pink", bandText: "ink" },
       meta: "2026",
@@ -401,18 +403,18 @@ export const caseStudies: CaseStudy[] = [
 
 export const getCaseStudy = (slug: string) => caseStudies.find((c) => c.slug === slug);
 
-/** the lead decks on the home page */
+/** the lead bibs on the home page */
 export const featuredProjects: Project[] = caseStudies.map((c) => ({
   name: c.name.toUpperCase(),
-  art: c.deck.art,
-  lines: c.deck.lines,
-  colors: c.deck.colors,
-  meta: c.deck.meta,
+  art: c.bib.art,
+  lines: c.bib.lines,
+  colors: c.bib.colors,
+  meta: c.bib.meta,
   tag: c.tagline,
-  category: c.deck.category,
-  problem: c.deck.problem,
-  built: c.deck.built,
-  result: c.deck.result,
+  category: c.bib.category,
+  problem: c.bib.problem,
+  built: c.bib.built,
+  result: c.bib.result,
   stack: c.stack.slice(0, 6),
   summary: c.summary,
   why: c.why.join(" "),

@@ -27,6 +27,12 @@
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
+.side h3:not(:first-child) {
+  margin-top: 14px;
+}
+.side h3:first-child {
+  margin-top: 8px;
+}
 .hobbies {
   list-style: none;
   padding: 0;
@@ -65,7 +71,6 @@
   background: #f7f6f1;
   border: 3px solid var(--ink);
   box-shadow: 5px 5px 0 var(--ink);
-  max-width: 460px;
 }
 .book:nth-child(3n + 1) .spine {
   background: var(--pink);
@@ -99,9 +104,16 @@
   line-height: 1.4;
   color: var(--muted);
 }
+/* phones: the page can scroll on until the last book clears the back-to-start button */
+@media (max-width: 700px) {
+  .story {
+    padding-bottom: 160px;
+  }
+}
 @media (min-width: 900px) {
   .grid {
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-    gap: 48px;
+    /* the same two columns as the story cards and the brand tents */
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px;
   }
 }

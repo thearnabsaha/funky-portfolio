@@ -1,7 +1,7 @@
 import type { Publication, SiteConfig } from "@/types/content";
 
 /** Arnab Saha's content. Sources: CV (Lebenslauf, Dec 2026), github.com/thearnabsaha, Credly. */
-const url = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://funky-portfolio-six.vercel.app").replace(/\/$/, "");
+const url = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://thearnabsaha-portfolio.vercel.app").replace(/\/$/, "");
 const email = "arnab.careersde@gmail.com";
 
 export const site: SiteConfig = {
@@ -26,7 +26,7 @@ export const site: SiteConfig = {
     tags: ["Full-stack + AI", "Open to work", "AWS + Azure"],
     subheading:
       "I build **production LLM agents**, **RAG systems** and **cloud-native web apps** on Azure and AWS. 2.5 years at PwC, where I built products for **1,000+ PwC colleagues worldwide**. Now in Berlin.",
-    scribble: "scroll to drop in ↓",
+    scribble: "scroll to start running ↓",
     ctas: [
       { label: "See my work", href: "/work/", primary: true },
       { label: "Contact", href: "#contact" },

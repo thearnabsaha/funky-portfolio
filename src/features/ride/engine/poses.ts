@@ -16,13 +16,16 @@ export const POSE_KEYS = [
   "bodyLean",
   "hy",
   "hp",
+  "rL",
+  "rR",
   "front",
 ] as const;
 export type PoseKey = (typeof POSE_KEYS)[number];
 /**
  * Joint angles in radians. t = thigh, k = knee, s = shoulder, e = elbow, hy/hp = head yaw/pitch.
- * front (0..1): how far he turns to face the viewer. Only the standing pose uses it; every riding pose is the side
- * view he travels in.
+ * r (0..1): how relaxed the ankle is; 0 keeps the sole level with the ground, 1 lets the foot trail the shin.
+ * front (0..1): how far he turns to face the viewer. Only the standing pose uses it; every running pose is the side
+ * view.
  */
 export type Pose = Record<PoseKey, number>;
 
@@ -39,43 +42,32 @@ export const mix = (a: Pose, b: Pose, t: number): Pose => {
 };
 
 export const POSES = {
-  /** standing at the hero, facing us: legs a little apart, the near skate toward us, arms loose at his sides */
+  /** standing at the start line, facing us: legs a little apart, the near shoe toward us, arms loose */
   stance: full({
     tL: 0.1,
     kL: -0.04,
     tR: 0.06,
     kR: -0.03,
-    sL: -0.12,
-    eL: 0.28,
-    sR: 0.2,
-    eR: 0.12,
+    sL: -0.16,
+    eL: 0.34,
+    sR: 0.24,
+    eR: 0.16,
     lean: 0.03,
     yaw: -0.55,
     front: 1,
   }),
-  glide: full({
-    tL: 0.38,
-    kL: -0.6,
-    tR: 0.02,
-    kR: -0.3,
-    sL: 0.95,
-    eL: 0.4,
-    sR: -0.65,
-    eR: 0.4,
-    lean: 0.32,
-    yaw: -0.08,
-  }),
-  drift: full({
-    tL: 0.8,
-    kL: -1.2,
-    tR: 0.35,
-    kR: -0.72,
-    sL: 1.55,
-    eL: 0.5,
-    sR: -1.15,
-    eR: 0.4,
-    lean: 0.12,
-    yaw: -1.25,
+  /** pulling up after the sprint: front leg braced, body leaning back */
+  brake: full({
+    tL: 0.85,
+    kL: -0.3,
+    tR: 0.1,
+    kR: -0.85,
+    sL: 1.35,
+    eL: 0.7,
+    sR: -0.95,
+    eR: 0.7,
+    lean: -0.05,
+    yaw: -1.1,
     bodyLean: 0.24,
   }),
   crouch: full({
@@ -90,14 +82,28 @@ export const POSES = {
     lean: 0.6,
     yaw: -0.25,
   }),
-  tuck: full({ tL: 1.45, kL: -2.05, tR: 1.3, kR: -1.9, sL: 1.4, eL: 0.8, sR: 0.9, eR: 1.0, lean: 0.25, lift: 0.2 }),
-  ride: full({ tL: 0.55, kL: -0.9, tR: 0.12, kR: -0.42, sL: 1.05, eL: 0.4, sR: -0.75, eR: 0.35, lean: 0.32 }),
-  speed: full({ tL: 0.8, kL: -1.35, tR: 0.62, kR: -1.12, sL: -1.2, eL: 0.15, sR: -1.2, eR: 0.15, lean: 0.75 }),
+  /** the big stride in mid-air */
+  leap: full({
+    tL: 1.3,
+    kL: -0.5,
+    tR: -0.85,
+    kR: -0.6,
+    sL: -1.0,
+    eL: 1.2,
+    sR: 1.5,
+    eR: 1.1,
+    lean: 0.25,
+    lift: 0.1,
+    rL: 0.3,
+    rR: 1,
+  }),
+  /** waiting on the road while the page is still */
+  ready: full({ tL: 0.36, kL: -0.5, tR: -0.16, kR: -0.3, sL: -0.5, eL: 1.5, sR: 0.45, eR: 1.6, lean: 0.14 }),
   cheer: full({ tL: 0.35, kL: -0.6, tR: 0.1, kR: -0.3, sL: 2.95, eL: 0.35, sR: 2.6, eR: 0.5, lean: -0.1 }),
   grab: full({
     tL: 0.75,
     kL: -1.3,
-    tR: 0.45,
+    tR: 0.1,
     kR: -1.0,
     sL: 2.95,
     eL: 0.15,
@@ -105,24 +111,54 @@ export const POSES = {
     eR: 0.15,
     lean: -0.05,
     lift: 0.08,
+    rL: 0.5,
+    rR: 0.7,
   }),
 } satisfies Record<string, Pose>;
 
-/** One long push: the pushing leg extends back, the other carries the weight. */
-export const push = (ph: number): Pose => {
-  const a = Math.sin(ph),
-    c = Math.cos(ph);
+/** One leg through a running cycle at eight even steps, from foot strike: [thigh, knee, ankle relax]. */
+const STRIDE = [
+  [0.5, -0.25, 0],
+  [0.15, -0.42, 0],
+  [-0.18, -0.28, 0.1],
+  [-0.52, -0.34, 0.7],
+  [-0.3, -1.35, 0.95],
+  [0.25, -1.95, 0.9],
+  [0.8, -1.75, 0.6],
+  [0.92, -0.85, 0.2],
+] as const;
+/** Catmull-Rom through STRIDE, so the leg never stops between steps */
+const strideAt = (u: number, i: 0 | 1 | 2) => {
+  const n = STRIDE.length,
+    x = (((u % 1) + 1) % 1) * n,
+    k = Math.floor(x),
+    f = x - k;
+  const [a, b, c, d] = [-1, 0, 1, 2].map((o) => STRIDE[(k + o + n) % n][i]);
+  return b + 0.5 * f * (c - a + f * (2 * a - 5 * b + 4 * c - d + f * (3 * (b - c) + d - a)));
+};
+
+/** The running cycle: `ph` in radians (one full turn = two steps), `effort` 0 (jog) … 1 (sprint). */
+export const run = (ph: number, effort: number): Pose => {
+  const u = ph / (Math.PI * 2),
+    reach = 0.95 + 0.2 * effort,
+    swing = Math.cos((u - 0.8) * Math.PI * 2);
+  const step = (((u * 2) % 1) + 1) % 1;
+  const ankle = (v: number) => Math.min(1, Math.max(0, strideAt(v, 2)));
   return full({
-    tL: 0.15 + 0.55 * a,
-    kL: -(0.2 + 0.65 * Math.max(0, c)),
-    tR: 0.15 - 0.55 * a,
-    kR: -(0.2 + 0.65 * Math.max(0, -c)),
-    sL: -0.7 * a,
-    eL: 0.45,
-    sR: 0.7 * a,
-    eR: 0.45,
-    lean: 0.32 + 0.06 * Math.abs(a),
-    lift: -0.04 * Math.abs(a),
+    tL: strideAt(u, 0) * reach,
+    kL: strideAt(u, 1) * reach,
+    rL: ankle(u),
+    tR: strideAt(u + 0.5, 0) * reach,
+    kR: strideAt(u + 0.5, 1) * reach,
+    rR: ankle(u + 0.5),
+    // arms swing against the legs, elbows bent
+    sL: -0.1 - (0.65 + 0.3 * effort) * swing,
+    eL: 1.55 - 0.3 * swing,
+    sR: -0.1 + (0.65 + 0.3 * effort) * swing,
+    eR: 1.55 + 0.3 * swing,
+    lean: 0.16 + 0.16 * effort,
+    // both feet are off the ground just before each strike
+    lift: step > 0.72 ? (0.07 + 0.06 * effort) * Math.sin(((step - 0.72) / 0.28) * Math.PI) : 0,
   });
 };
 

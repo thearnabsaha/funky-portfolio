@@ -1,8 +1,11 @@
 # PLAN: Funky Portfolio (Arnab Saha)
 
-Licence route: **permission granted**. Arnab says the original designer allowed use of every pixel (as told by Arnab, 15 Dec 2026). Original character, deck art, SVGs and design are kept as is. Credit: footer line and README. All of Raghav's copy and personal info is replaced.
+This copy has the marathon theme: the skating art was redrawn (runner, road, race bibs, stopwatches, medals, finish area) on 17 Dec 2026. The notes below are from the original build.
+
+Licence route: design, character, deck art and engine are owned by Arnab Saha (rights bought from the original designer, as told by Arnab, 17 Dec 2026). All copy and personal info is Arnab's.
 
 Chunks
+
 1. Scaffold from the skill starter; restore original riderArt.ts, DeckArt.tsx, types (permission route).
 2. Content: config/site.ts, content/{experience,projects,stack,certificates}.ts, sections.ts blurbs, AWS logo.
 3. One build, one 390 + 1440 screenshot pass, grep for the old credit.

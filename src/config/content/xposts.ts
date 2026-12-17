@@ -70,6 +70,8 @@ export interface Brand {
   handle: string;
   /** wordmark colours (a styled wordmark stands in for an official logo) */
   mark: { bg: string; fg: string };
+  /** tent roof stripes */
+  awning: string;
   posts: XPost[];
 }
 
@@ -79,66 +81,72 @@ export const brands: Brand[] = [
     name: "Runable",
     handle: "runable_hq",
     mark: { bg: "#111111", fg: "#ffffff" },
-    posts: [
-      {
-        id: "2057187609965945087",
-        date: "20 May 2026",
-        views: 38530,
-        tag: "Hackathon",
-        title: "MoinMoin, a German exam-prep app",
-        text: "Built for Runable's mobile app challenge: grammar practice, A1 to B1 exam mode and Goethe-style sections. My pinned post.",
-      },
-      {
-        id: "2053369105126941007",
-        date: "10 May 2026",
-        views: 6600,
-        tag: "Hackathon",
-        title: "A homeopathy app, built with my dad",
-        text: "My father is a homeopathy doctor and tested it on real patients. A two-day Runable challenge that became father-son bonding.",
-      },
-      {
-        id: "2083796944502378649",
-        date: "2 Aug 2026",
-        views: 1484,
-        title: "Meet by Runable",
-        text: "A meeting bot that connects to your calendar, joins Meet, Zoom and Teams, and records the whole meeting.",
-      },
-      {
-        id: "2085263307758551172",
-        date: "6 Aug 2026",
-        views: 945,
-        title: "Alumni Finder workflow",
-        text: "Find alumni from your college who work at great companies and could refer you, with a Runable workflow.",
-      },
-    ].map((p) => ({ ...p, url: url(p.id) })),
+    awning: "var(--pink)",
+    posts: (
+      [
+        {
+          id: "2057187609965945087",
+          date: "20 May 2026",
+          views: 38530,
+          tag: "Hackathon",
+          title: "MoinMoin, a German exam-prep app",
+          text: "Built for Runable's mobile app challenge: grammar practice, A1 to B1 exam mode and Goethe-style sections. My pinned post.",
+        },
+        {
+          id: "2053369105126941007",
+          date: "10 May 2026",
+          views: 6600,
+          tag: "Hackathon",
+          title: "A homeopathy app, built with my dad",
+          text: "My father is a homeopathy doctor and tested it on real patients. A two-day Runable challenge that became father-son bonding.",
+        },
+        {
+          id: "2083796944502378649",
+          date: "2 Aug 2026",
+          views: 1484,
+          title: "Meet by Runable",
+          text: "A meeting bot that connects to your calendar, joins Meet, Zoom and Teams, and records the whole meeting.",
+        },
+        {
+          id: "2085263307758551172",
+          date: "6 Aug 2026",
+          views: 945,
+          title: "Alumni Finder workflow",
+          text: "Find alumni from your college who work at great companies and could refer you, with a Runable workflow.",
+        },
+      ] satisfies Omit<XPost, "url">[]
+    ).map((p) => ({ ...p, url: url(p.id) })),
   },
   {
     name: "Blackbox AI",
     handle: "blackboxai",
     mark: { bg: "#ccff00", fg: "#0b0b0b" },
-    posts: [
-      {
-        id: "2009950904674656744",
-        date: "10 Jan 2026",
-        views: 41062,
-        title: "CREDENZA, an AI resume builder",
-        text: "A Next.js, Tailwind and shadcn resume builder with a rich-text and LaTeX editor, built with Blackbox AI.",
-      },
-      {
-        id: "2009897046682284398",
-        date: "10 Jan 2026",
-        views: 21884,
-        title: "Landing page sneak peek",
-        text: "The landing page of the resume builder, made with Blackbox AI.",
-      },
-      {
-        id: "2012380448136253474",
-        date: "17 Jan 2026",
-        views: 10290,
-        title: "Making games with Blackbox AI",
-        text: "Going to make some games with Blackbox AI today.",
-      },
-    ].map((p) => ({ ...p, url: url(p.id) })),
+    awning: "var(--blue)",
+    posts: (
+      [
+        {
+          id: "2009950904674656744",
+          date: "10 Jan 2026",
+          views: 41062,
+          title: "CREDENZA, an AI resume builder",
+          text: "A Next.js, Tailwind and shadcn resume builder with a rich-text and LaTeX editor, built with Blackbox AI.",
+        },
+        {
+          id: "2009897046682284398",
+          date: "10 Jan 2026",
+          views: 21884,
+          title: "Landing page sneak peek",
+          text: "The landing page of the resume builder, made with Blackbox AI.",
+        },
+        {
+          id: "2012380448136253474",
+          date: "17 Jan 2026",
+          views: 10290,
+          title: "Making games with Blackbox AI",
+          text: "Going to make some games with Blackbox AI today.",
+        },
+      ] satisfies Omit<XPost, "url">[]
+    ).map((p) => ({ ...p, url: url(p.id) })),
   },
 ];
 

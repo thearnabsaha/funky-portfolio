@@ -15,7 +15,7 @@
   pointer-events: none;
   z-index: 29;
 }
-.skater {
+.runner {
   position: fixed;
   inset: 0;
   width: 100%;
@@ -137,27 +137,30 @@
   position: absolute;
   top: 10px;
   bottom: 10px;
-  left: 18px;
-  width: 4px;
-  background: var(--ink);
-  border-radius: 2px;
-  transition:
-    width 0.15s,
-    left 0.15s;
+  left: 13px;
+  width: 14px;
+  /* a road: asphalt with a dashed centre line */
+  background:
+    repeating-linear-gradient(var(--paper) 0 9px, transparent 9px 20px) center / 2px 100% no-repeat,
+    var(--ink);
+  border-radius: 3px;
+  transition: box-shadow 0.15s;
 }
 .track:hover::before,
 :global(html[data-grabbing]) .track::before {
-  width: 6px;
-  left: 17px;
+  box-shadow: 0 0 0 2px var(--acid);
 }
 .fill {
   position: absolute;
+  z-index: 1;
   top: 0;
-  right: calc(var(--rail-right) - 2px);
-  width: 4px;
+  right: calc(var(--rail-right) - 4px);
+  width: 8px;
   height: var(--fill, 0px);
-  background: var(--pink);
-  border-radius: 2px;
+  /* the road already run */
+  background:
+    repeating-linear-gradient(var(--white) 0 9px, transparent 9px 20px) center / 2px 100% no-repeat,
+    var(--pink);
   pointer-events: none;
 }
 
@@ -168,8 +171,9 @@
 }
 .cps li {
   position: absolute;
+  z-index: 2;
   top: var(--at, 0px);
-  right: calc(var(--rail-right) - 9px);
+  right: calc(var(--rail-right) - 13px);
   transform: translateY(-50%);
 }
 .cps button {
@@ -189,16 +193,24 @@
 .rail[data-live] .cps button {
   pointer-events: auto;
 }
+/* a distance sign at each checkpoint */
 .dot {
-  width: 18px;
-  height: 18px;
-  border: 3px solid var(--ink);
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border: 2.5px solid var(--ink);
   background: var(--paper);
   border-radius: 50%;
+  font: 700 11px/1 var(--font-body);
+  letter-spacing: -0.02em;
   transition:
     background 0.2s,
     transform 0.2s;
   flex: 0 0 auto;
+}
+.dot::before {
+  content: attr(data-km);
 }
 .lbl {
   background: var(--paper);
@@ -228,15 +240,57 @@
   opacity: 0;
 }
 
-/* finish flag replaces the last dot */
+/* the free column is narrower than a label until the window outgrows the content: there, labels show on hover only, so
+   the current one doesn't sit on the page */
+@media (max-width: 1610px) {
+  .cps li[data-cur] button:not(:hover, :focus-visible) .lbl {
+    opacity: 0;
+  }
+}
+
+/* the finish: a checkered sign, with a tape across the road that snaps when the runner arrives */
 .cps li.fin {
-  right: calc(var(--rail-right) - 14px);
+  right: calc(var(--rail-right) - 15px);
+}
+.fin .dot {
+  position: relative;
+}
+.fin .dot::before,
+.fin .dot::after {
+  content: "";
+  position: absolute;
+  top: -20px;
+  width: 30px;
+  height: 8px;
+  background: var(--pink);
+  border: 2px solid var(--ink);
+  transition:
+    transform 0.5s cubic-bezier(0.2, 0.8, 0.3, 1),
+    opacity 0.3s 0.3s;
+}
+.fin .dot::before {
+  right: 50%;
+  border-right: 0;
+  transform-origin: 0 50%;
+}
+.fin .dot::after {
+  left: 50%;
+  border-left: 0;
+  transform-origin: 100% 50%;
+}
+.cps li.fin[data-hit] .dot::before {
+  transform: translate(-6px, 14px) rotate(70deg);
+  opacity: 0;
+}
+.cps li.fin[data-hit] .dot::after {
+  transform: translate(6px, 14px) rotate(-70deg);
+  opacity: 0;
 }
 .fin .dot,
 .cps li.fin[data-hit] .dot,
 .cps li.fin[data-cur] .dot {
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   border-radius: 3px;
   border-width: 2px;
   background: conic-gradient(var(--ink) 25%, var(--white) 0 50%, var(--ink) 0 75%, var(--white) 0) 0 0 / 12px 12px;
@@ -260,10 +314,11 @@
 .readout {
   position: absolute;
   bottom: -44px;
-  right: calc(var(--rail-right) - 30px);
-  width: 60px;
+  right: calc(var(--rail-right) - 40px);
+  width: 80px;
+  white-space: nowrap;
   text-align: center;
-  font: 600 10px/1 var(--font-mono);
+  font: 600 11px/1 var(--font-mono);
   letter-spacing: 0.1em;
   text-transform: uppercase;
   font-variant-numeric: tabular-nums;
@@ -271,9 +326,10 @@
 .toTop {
   position: absolute;
   bottom: -84px;
-  right: calc(var(--rail-right) - 52px);
+  /* fits the free column right of the content (--content-right) */
+  right: 8px;
   font: 600 11px/1 var(--font-mono);
-  letter-spacing: 0.1em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   white-space: nowrap;
   background: var(--ink);
@@ -302,7 +358,7 @@
   transform: translate(-2px, -2px);
   box-shadow: 5px 5px 0 var(--pink);
 }
-/* ---------- grab handle over the rider ---------- */
+/* ---------- grab handle over the runner ---------- */
 .thumb {
   position: fixed;
   z-index: 40;
@@ -366,7 +422,8 @@
   pointer-events: none;
   font: 400 17px/1.05 var(--font-marker);
   color: var(--pink);
-  text-align: right;
+  text-align: left;
+  white-space: nowrap;
   opacity: 0;
   transition: opacity 0.3s;
 }
@@ -374,7 +431,7 @@
   opacity: 1;
 }
 
-/* ---------- phones: the rail lies along the bottom and the rider grinds it ---------- */
+/* ---------- phones: the rail lies along the bottom and the runner runs along it ---------- */
 @media (max-width: 700px) {
   .lbl,
   .readout {
@@ -414,11 +471,11 @@
     left: 12px;
     right: 12px;
     width: auto;
-    height: 4px;
+    height: 8px;
     transform: translateY(-50%);
-  }
-  :global(html[data-grabbing]) .track::before {
-    height: 6px;
+    background:
+      repeating-linear-gradient(90deg, var(--paper) 0 7px, transparent 7px 16px) center / 100% 1.5px no-repeat,
+      var(--ink);
   }
   .fill {
     top: 0;
@@ -426,6 +483,7 @@
     right: auto;
     width: var(--fill, 0px);
     height: 4px;
+    background: var(--pink);
   }
   .cps li,
   .cps li.fin {
@@ -438,6 +496,11 @@
     width: 14px;
     height: 14px;
     border-width: 2.5px;
+  }
+  .dot::before,
+  .fin .dot::before,
+  .fin .dot::after {
+    content: none;
   }
   .fin .dot,
   .cps li.fin[data-hit] .dot,
@@ -463,12 +526,12 @@
 }
 
 /* phones: the rail is pinned to the bottom, and while the address bar slides in or out mid-scroll the browser moves
-   bottom-pinned layers itself, without telling JS. Pin the rider's layer and the effects canvas to the bottom too,
+   bottom-pinned layers itself, without telling JS. Pin the runner's layer and the effects canvas to the bottom too,
    so all three move together; their height is the window's (--ride-h, set by the engine on resize), so at rest they
    still start at the top of the screen and every coordinate is unchanged */
 @media (max-width: 700px) {
   .fx,
-  .skater {
+  .runner {
     inset: auto 0 0;
     height: var(--ride-h, 100%);
   }

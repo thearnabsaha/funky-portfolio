@@ -6,6 +6,10 @@ const nextConfig: NextConfig = {
   trailingSlash: true,
   images: { unoptimized: true },
   reactCompiler: true,
+  // no Next.js badge in the corner while looking at the site locally (it never ships)
+  devIndicators: false,
+  // the stylesheet is small: inlined, the first paint needs no second round trip (about 1s on slow phone networks)
+  experimental: { inlineCss: true },
 };
 
 export default nextConfig;

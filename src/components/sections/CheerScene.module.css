@@ -1,0 +1,53 @@
+/* The cheer zone band: full width, scales with the screen and stops growing on very wide ones. */
+.scene {
+  position: relative;
+  height: clamp(220px, 22.9vw, 440px);
+  margin-bottom: 48px;
+  overflow: hidden;
+  background: linear-gradient(transparent, color-mix(in srgb, var(--hero-sky-tint) 60%, transparent));
+  border-bottom: 3px solid var(--ink);
+}
+.city {
+  position: absolute;
+  left: 0;
+  bottom: 12%;
+  width: 100%;
+  height: 78%;
+  color: color-mix(in srgb, var(--blue) 14%, var(--paper));
+}
+.art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bob {
+    animation: bob 0.55s ease-in-out infinite alternate;
+  }
+  .ring {
+    transform-origin: 46px -34px;
+    animation: ring 0.22s ease-in-out infinite alternate;
+  }
+  .sound {
+    animation: sound 0.5s steps(2) infinite;
+  }
+}
+@keyframes bob {
+  to {
+    transform: translateY(-7px);
+  }
+}
+@keyframes ring {
+  from {
+    transform: rotate(-14deg);
+  }
+  to {
+    transform: rotate(14deg);
+  }
+}
+@keyframes sound {
+  50% {
+    opacity: 0;
+  }
+}

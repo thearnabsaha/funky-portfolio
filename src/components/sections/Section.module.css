@@ -28,7 +28,8 @@
   white-space: nowrap;
 }
 .head p {
-  margin-top: 4px;
+  /* clears the tails of y and j in the big title */
+  margin-top: clamp(8px, 2vw, 28px);
   max-width: 60ch;
   color: var(--muted);
   font-size: 17px;

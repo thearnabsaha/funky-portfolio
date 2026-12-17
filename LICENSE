@@ -1,6 +1,6 @@
 MIT License
 
-Copyright (c) 2026 Raghav Goel
+Copyright (c) 2026 Arnab Saha
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -22,9 +22,8 @@ SOFTWARE.
 
 ---
 
-Scope: this license covers the source code only. Not covered, and © Raghav Goel,
-all rights reserved: the rider character and its art (src/features/ride/engine/riderArt.ts
-and scripts/rider), the deck cover illustrations, the written content in
+Scope: this license covers the source code only. Not covered, and © Arnab Saha,
+all rights reserved: the rider character and its art (src/features/ride/engine/riderArt.ts), the deck cover illustrations, the written content in
 src/config, and the site's visual design. Third-party material keeps its own
 license: Bowlby One (SIL Open Font License, src/assets/fonts/OFL-BowlbyOne.txt) and
 the Simple Icons marks (CC0). Company names and logos are trademarks of their

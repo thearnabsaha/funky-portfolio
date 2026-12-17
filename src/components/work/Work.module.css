@@ -29,7 +29,7 @@
 }
 .head {
   display: grid;
-  gap: 14px;
+  gap: 22px;
   margin-bottom: 36px;
 }
 .head h1 {
@@ -41,6 +41,8 @@
   flex-wrap: wrap;
   align-items: flex-end;
   gap: 10px 20px;
+  /* room for the letters that hang down and the turned sticker */
+  margin-bottom: clamp(0px, 1.6vw, 22px);
 }
 .sticker {
   font: 400 clamp(16px, 2.3vw, 26px)/1 var(--font-marker);
@@ -233,8 +235,35 @@
   background: var(--white);
   border: 3px solid var(--ink);
   box-shadow: var(--shadow);
-  padding: 20px;
   transition: transform 0.12s var(--spring);
+}
+/* the project's bib art on its bib colour: on top on phones, beside the text from 700px */
+.cover {
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  border-bottom: 3px solid var(--ink);
+}
+.cover svg {
+  height: 190px;
+  overflow: visible;
+}
+.about {
+  padding: 20px;
+}
+@media (min-width: 701px) {
+  .item {
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+  }
+  .cover {
+    border-bottom: 0;
+    border-right: 3px solid var(--ink);
+  }
+  .about {
+    align-self: center;
+    padding: 24px 32px;
+  }
 }
 .item h2 {
   font: 400 clamp(26px, 7vw, 44px)/1 var(--font-display);

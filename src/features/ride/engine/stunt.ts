@@ -141,7 +141,7 @@ export function createStunt(ctx: RideContext, rail: Rail, hooks: { finishIntro: 
     fn: (e: WindowEventMap[K]) => void,
     opts?: AddEventListenerOptions,
   ) => {
-    // a modal over the page (an opened project deck, html[data-modal]) owns input: no ride moves underneath it
+    // a modal over the page (an opened project bib, html[data-modal]) owns input: no ride moves underneath it
     const guarded = (e: WindowEventMap[K]) => {
       if (!document.documentElement.hasAttribute("data-modal")) fn(e);
     };

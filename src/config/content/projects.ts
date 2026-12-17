@@ -7,7 +7,7 @@ export const projects: Project[] = [
   ...featuredProjects,
   {
     name: "SANDBOXED CODING AGENT",
-    art: "monitor",
+    art: "sandbox",
     lines: ["SANDBOX", "AGENT"],
     colors: { bg: "cyan", title: "ink", shadow: "pink", band: "ink", bandText: "paper" },
     meta: "2026",
@@ -24,7 +24,7 @@ export const projects: Project[] = [
   },
   {
     name: "GERMAN RAG LAB",
-    art: "upload",
+    art: "search",
     lines: ["GERMAN", "RAG LAB"],
     colors: { bg: "pink", title: "ink", shadow: "acid", band: "ink", bandText: "paper" },
     meta: "2026",
@@ -38,7 +38,7 @@ export const projects: Project[] = [
   },
   {
     name: "MCP SECURITY TESTBED",
-    art: "stream",
+    art: "shield",
     lines: ["MCP", "SECURITY"],
     colors: { bg: "acid", title: "ink", shadow: "pink", band: "ink", bandText: "paper" },
     meta: "2026",
@@ -55,13 +55,14 @@ export const projects: Project[] = [
   },
   {
     name: "AWT",
-    art: "site",
+    art: "sync",
     lines: ["AWT"],
     colors: { bg: "white", title: "ink", shadow: "blue", band: "ink", bandText: "paper" },
     meta: "PwC",
     tag: "A tool I built for myself, now an official PwC project",
     category: "Workflow automation",
-    problem: "I was moving requests by hand between ServiceNow and Azure DevOps, so I built a small tool for myself that put both in one place.",
+    problem:
+      "I was moving requests by hand between ServiceNow and Azure DevOps, so I built a small tool for myself that put both in one place.",
     built:
       "My manager saw it, I pitched it to a director, then to a partner and several directors, and it became an official project. I led it as team lead with two people, and my whole team uses it.",
     result: { value: "Used by my whole team", unit: "Internal PwC project, so no public link" },

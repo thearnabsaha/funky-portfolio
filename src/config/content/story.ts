@@ -28,7 +28,7 @@ export const story = {
     {
       label: "Someone noticed",
       text: [
-        "One day my manager saw me using it and asked, \"What is this?\" I told her how I designed it and why. She liked it and said: pitch it to the director.",
+        'One day my manager saw me using it and asked, "What is this?" I told her how I designed it and why. She liked it and said: pitch it to the director.',
       ],
     },
     {
@@ -62,14 +62,23 @@ export const story = {
   ] satisfies StoryChapter[],
   /** the pull-quote, shown after this many beats (4 = after "It became real") */
   quote: { text: "Before me, there was no AWT.", note: "AWT stands for Aura Walkthrough.", after: 4 },
-  stack: ["React.js", "TypeScript", "Node.js", "PostgreSQL", "Prisma ORM", "Azure Functions", "Azure DevOps MCP", "LLMs"],
+  stack: [
+    "React.js",
+    "TypeScript",
+    "Node.js",
+    "PostgreSQL",
+    "Prisma ORM",
+    "Azure Functions",
+    "Azure DevOps MCP",
+    "LLMs",
+  ],
   stackLabel: "Stack",
   /** extra story chapters Arnab adds later: same shape as the chapters above. Empty = nothing shown. */
   more: [] as StoryChapter[],
 };
 
 /**
- * The AWT case study (page /work/awt/, deck and popup). Everything here restates the story above or the CV;
+ * The AWT case study (page /work/awt/, bib and popup). Everything here restates the story above or the CV;
  * no names of people and no numbers beyond the ones Arnab gave.
  */
 export const awt = {
@@ -81,14 +90,23 @@ export const awt = {
     "The tool I built for myself at PwC to stop moving requests by hand between ServiceNow and Azure DevOps. It became an official project, I led it as team lead, and my whole team uses it.",
   /** one line per beat, for the popup */
   highlights: [
-    { label: "The itch", text: "I was moving requests by hand between ServiceNow and Azure DevOps, so I built one place to check both." },
-    { label: "Someone noticed", text: "My manager saw me using it, liked how and why I built it, and told me to pitch it." },
+    {
+      label: "The itch",
+      text: "I was moving requests by hand between ServiceNow and Azure DevOps, so I built one place to check both.",
+    },
+    {
+      label: "Someone noticed",
+      text: "My manager saw me using it, liked how and why I built it, and told me to pitch it.",
+    },
     {
       label: "The pitch",
       text: "A director sent me to the partner. I pitched to the partner and several directors, about six months into my career. It became an official project.",
     },
     { label: "It became real", text: "I became team lead, with two people working with me. My whole team uses it." },
-    { label: "My mistake", text: "I over-engineered it. My manager stopped me, and I cut it back to minimal engineering." },
+    {
+      label: "My mistake",
+      text: "I over-engineered it. My manager stopped me, and I cut it back to minimal engineering.",
+    },
     { label: "Letting go", text: "When I left PwC, I did a proper knowledge transfer so it keeps running." },
   ],
   /** what it does (from the CV) */

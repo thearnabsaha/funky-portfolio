@@ -10,7 +10,7 @@ export const checkpoints: Checkpoint[] = [
   {
     id: "experience",
     title: "Experience",
-    alias: "run log",
+    alias: "training log",
     blurb: "Two and a half years at PwC shipping enterprise platforms, then the degree that got me there.",
   },
   {
@@ -22,25 +22,25 @@ export const checkpoints: Checkpoint[] = [
   {
     id: "projects",
     title: "Projects",
-    alias: "the decks",
+    alias: "race bibs",
     blurb: "My four best apps first, then research projects (agents, RAG, MCP security) and the work I did at PwC.",
   },
   {
     id: "stack",
     title: "Stack",
-    alias: "wheels",
-    blurb: "Languages, frameworks, cloud and AI tooling. The wheel's hardness is how much I use it.",
+    alias: "stopwatches",
+    blurb: "Languages, frameworks, cloud and AI tooling. The fuller the watch face, the more I use it.",
   },
   {
     id: "certificates",
     title: "Certificates",
-    alias: "card binder",
+    alias: "medal binder",
     blurb: "Six AWS and Azure certifications. Tap a card for the story and the badge.",
   },
   {
     id: "x",
     title: "On X",
-    alias: "in public",
+    alias: "cheer zone",
     blurb: "I post my learning and the tools I use on X, most of it as short videos.",
   },
   { id: "contact", title: "Contact", alias: "finish line" },
@@ -59,18 +59,20 @@ export const getCheckpoint = (id: string) => {
 
 export const labels = {
   checkpoint: "Checkpoint",
-  finishBanner: "Course clear!",
-  finishTrophy: "🏆",
+  finishBanner: "You finished!",
+  finishTrophy: "🏅",
   backToStart: { icon: "↑", text: "Back to start" },
-  railHint: ["grab me", "& ride ↓"],
-  runReadout: "Run",
+  railHint: ["grab me", "& run ↓"],
+  /** the page is one marathon: scroll progress reads as distance run */
+  km: "KM",
+  raceKm: 42.195,
   experienceColumns: ["When", "Where", "What landed"],
   now: "Now",
   rangeSeparator: " — ",
   flipHint: "Open the project details",
-  deckClose: "Close",
-  /** deck back-side links */
-  deckLinks: { live: "Live", demo: "Demo", repo: "Code" },
+  bibClose: "Close",
+  /** bib back-side links */
+  bibLinks: { live: "Live", demo: "Demo", repo: "Code" },
   caseStudy: "Case study",
   certStory: "How I prepared",
   storyInShort: "The story in short",
@@ -79,7 +81,7 @@ export const labels = {
   stack: "Stack",
   privateRepo: "Private repo",
   readCase: "Read the full case study",
-  deckResult: ["Problem", "Built", "Result"],
+  bibResult: ["Problem", "Built", "Result"],
   binderPrev: "Previous page",
   binderNext: "Next page",
   binderPage: "Page",

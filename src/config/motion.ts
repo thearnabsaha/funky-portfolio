@@ -3,26 +3,27 @@ export const motion = {
   intro: {
     duration: 2100,
     startDelay: 150,
-    /** exponent of the ease-out on the roll-in; higher = more of the slide happens at the end */
+    /** exponent of the ease-out on the run-in; higher = more of the slowing down happens at the end */
     easePower: 2.2,
-    /** x start, in skater scale units left of the viewport */
+    /** x start, in runner scale units left of the viewport */
     startOffset: 3,
-    pushes: 3,
-    /** fractions of the intro timeline */
-    phases: { pushEnd: 0.52, glideEnd: 0.76, driftEnd: 0.95 },
-    /** letters reveal once the skater's toe (this many scale units ahead of center) passes 25% into them */
+    /** ground covered per running cycle (two steps), in scale units: the feet match the speed, so they don't slide */
+    stride: 4.4,
+    /** fractions of the intro timeline: sprint, then brake to a stop */
+    phases: { runEnd: 0.6, brakeEnd: 0.92 },
+    /** letters reveal once the runner's toe (this many scale units ahead of center) passes 25% into them */
     revealLead: 0.55,
     failsafe: 5000,
-    /** the name is hidden from first paint while the engine loads; past this it shows without the roll-in */
+    /** the name is hidden from first paint while the engine loads; past this it shows without the run-in */
     waitFor: 4000,
   },
-  /** an opened project deck: flies from the row to the centre, grows to fit and flips to its back */
-  deckSpotlight: {
+  /** an opened project bib: flies from the row to the centre, grows to fit and flips to its back */
+  bibSpotlight: {
     duration: 650,
     easing: "cubic-bezier(0.2, 0.8, 0.2, 1)",
     /** never larger than this */
     maxScale: 1.6,
-    /** share of the screen's height (or width) the deck may fill */
+    /** share of the screen's height (or width) the bib may fill */
     fill: 0.88,
   },
   stunt: {
@@ -30,14 +31,12 @@ export const motion = {
     toHero: 1000,
     /** multiplier applied when the visitor keeps scrolling during the stunt */
     fastForward: 2.2,
-    /** fractions of the stunt: crouch, then flight */
+    /** fractions of the stunt: crouch, then the leap */
     crouchEnd: 0.15,
-    tuckEnd: 0.45,
-    arcHeight: 0.12,
-    /** never let the top of the skater get closer than this to the viewport top */
+    leapEnd: 0.5,
+    arcHeight: 0.14,
+    /** never let the top of the runner get closer than this to the viewport top */
     topClearance: 80,
-    /** gentle 360 during the flight */
-    spins: 1,
   },
   glide: {
     toProjects: 850,
@@ -48,18 +47,20 @@ export const motion = {
     /** touch swipe distance that counts as intent */
     touchIntent: 10,
   },
-  skater: {
+  runner: {
     /** px per scale unit in the hero: clamp(width * vw, min, max) */
-    hero: { vw: 0.062, min: 42, max: 86 },
-    /** phones: the smaller of width * vw and height * vh, so a tall phone gets a bigger rider and a short one fits */
+    hero: { vw: 0.054, min: 42, max: 76 },
+    /** phones: the smaller of width * vw and height * vh, so a tall phone gets a bigger runner and a short one fits */
     heroMobile: { vw: 0.13, vh: 0.06, min: 30, max: 60 },
-    rail: { desktop: 17, mobile: 14 },
-    height: 3.75,
-    springs: { push: 260, glide: 120, stance: 170, stunt: 200 },
+    rail: { desktop: 21, mobile: 16 },
+    height: 3.55,
+    springs: { run: 1500, brake: 150, stance: 170, stunt: 200, rail: 420 },
+    /** running cycles per second on the rail: a jog when the page scrolls slowly, a sprint when it flies */
+    cadence: { jog: 1.5, sprint: 3 },
     /**
      * Pointer follow, kept calm: pupils ease over at eyeRate (1/s) and only reach the rim once the pointer is
      * eyeReach px away; the head eases slower (headRate) and tips at most `pitch` rad. It only starts after the
-     * visitor moves the pointer while he is standing (or near the rail rider, within railRadius px).
+     * visitor moves the pointer while he is standing (or near the rail runner, within railRadius px).
      */
     look: { pitch: 0.26, eyeRate: 5, eyeReach: 320, headRate: 2.8, railRadius: 260 },
     nodPeriod: 280,
@@ -67,11 +68,9 @@ export const motion = {
     stanceHead: { tilt: 0.07, nod: 0.025 },
     /** facing us, the hips read wider: hip spacing × (1 + hipSpread) */
     hipSpread: 0.75,
-    /** how fast the skates settle onto the ground when he lands (1/s) */
+    /** how fast the shoes settle onto the ground after a landing (1/s) */
     plantRate: 12,
-    /** the backflip turns about this point, in rig units above the skates */
-    flipPivot: 1.5,
-    /** px per rig unit below which fine detail (stitches, laces, prints) is left out */
+    /** px per rig unit below which fine detail (laces, pins, creases) is left out */
     detailFrom: 26,
   },
   rail: {
@@ -86,8 +85,8 @@ export const motion = {
     backToStartOnUpFrom: 0.12,
     hintFor: 9000,
   },
-  wheels: {
-    /** base spin (deg/s) each wheel gets when the Stack section rolls into view */
+  watches: {
+    /** base spin (deg/s) each stopwatch hand gets when the Stack section rolls into view */
     entryKick: 720,
     /** extra deg/s per px/ms of scroll speed at entry, capped */
     speedBoost: 260,
@@ -95,38 +94,26 @@ export const motion = {
     /** exponential friction per second; higher stops sooner (~2s coast at 1.6) */
     friction: 1.6,
     stopBelow: 4,
-    /** ms between wheels, so the rows ripple */
+    /** ms between watches, so the rows ripple */
     stagger: 22,
-    /** ±fraction of random variation per wheel */
+    /** ±fraction of random variation per hand */
     jitter: 0.3,
     hoverKick: 540,
-    /** swiping a wheel row (phones) rolls its wheels by the distance travelled; this fraction of that speed coasts on */
+    /** swiping a row (phones) turns its hands by the distance travelled; this fraction of that speed coasts on */
     rollCoast: 0.35,
     /** inside once this fraction of the viewport into view, from the bottom or top edge */
     enterAt: 0.15,
-    /** no wheel spins faster than this (deg/s), however much it's flicked */
+    /** no hand spins faster than this (deg/s), however much it's flicked */
     maxSpin: 3600,
-    /** burnout: above `from` deg/s a wheel throws smoke off its contact patch, up to `perFrame` puffs at `full` */
-    smoke: {
-      from: 1100,
-      full: 3000,
-      perFrame: 3,
-      life: [0.9, 1.7],
-      /** px/s at full burnout: how far it rolls out sideways, and how much it blows up behind the wheel */
-      spread: 150,
-      lift: 42,
-      /** share of puffs drawn in front of the wheels (the rest stay behind) */
-      front: 0.25,
-    },
   },
-  decks: {
+  bibs: {
     /** inside once this fraction of the viewport into view, from the bottom or top edge */
     enterAt: 0.35,
-    /** a deck counts as visible when at least this much of its width is on screen */
+    /** a bib counts as visible when at least this much of its width is on screen */
     visibleFraction: 0.6,
     delay: 250,
     hold: 850,
-    /** which visible deck nudges (0-based): floor(visible / 2) - 1, never below the first → 6 visible = 3rd, 5 = 2nd */
+    /** which visible bib nudges (0-based): floor(visible / 2) - 1, never below the first → 6 visible = 3rd, 5 = 2nd */
     pick: (visible: number) => Math.max(0, Math.floor(visible / 2) - 1),
   },
   stamps: {
@@ -169,16 +156,17 @@ export const motion = {
      */
     hint: { delay: 500, peel: 0.15, peelMs: 900, peels: 1, showFor: 4500, enterAt: 0.1 },
   },
-  park: {
+  arena: {
     /** inside once this fraction of the viewport into view, from the bottom or top edge */
     enterAt: 0.2,
-    /** the deck swings in and comes to rest against the board */
+    /** the big shoe swings in and comes to rest beside the board */
     lean: { delay: 150, duration: 700 },
     /** the "let's build" sticker slaps onto the board's edge */
     sticker: { delay: 600, duration: 460 },
   },
   speedLines: { threshold: 5, whoosh: 16, maxPerFrame: 3, life: 0.26 },
-  drift: { smoke: 0.9, sparks: 0.5 },
+  /** chance per frame of a dust puff while braking */
+  brake: { dust: 0.7 },
   celebration: {
     confetti: 90,
     bannerFor: 2400,

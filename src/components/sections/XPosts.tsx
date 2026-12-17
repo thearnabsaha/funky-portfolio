@@ -1,5 +1,7 @@
 import { brands, learning, xAsOf, xCopy } from "@/config/content/xposts";
 import type { XPost } from "@/config/content/xposts";
+import { AidStation, Awning } from "./BrandArt";
+import CheerScene from "./CheerScene";
 import Section from "./Section";
 import s from "./XPosts.module.css";
 
@@ -46,6 +48,7 @@ function Learn({ p }: { p: XPost }) {
 export default function XPosts() {
   return (
     <Section id="x">
+      <CheerScene />
       <div className="wrap">
         <h3 className={s.h}>{xCopy.learningTitle}</h3>
         <p className={s.sub}>{xCopy.learningText}</p>
@@ -60,6 +63,7 @@ export default function XPosts() {
         <div className={s.brands}>
           {brands.map((b) => (
             <section key={b.name} className={s.brand}>
+              <Awning className={s.awning} color={b.awning} />
               <header>
                 <span className={s.logo} style={{ background: b.mark.bg, color: b.mark.fg }}>
                   {b.name}
@@ -74,7 +78,7 @@ export default function XPosts() {
                     <a href={p.url} target="_blank" rel="noopener">
                       {p.tag && <em className={s.tag}>{p.tag}</em>}
                       <b>{p.title}</b>
-                      <span>{p.text}</span>
+                      <span className={s.pp}>{p.text}</span>
                       <span className={s.meta}>
                         <Views n={p.views} />
                         <span>
@@ -85,6 +89,9 @@ export default function XPosts() {
                   </li>
                 ))}
               </ul>
+              <div className={s.spare}>
+                <AidStation />
+              </div>
             </section>
           ))}
         </div>

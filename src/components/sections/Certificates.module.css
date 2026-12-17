@@ -128,9 +128,7 @@
   border: 3px solid var(--ink);
   padding: 9px;
   box-shadow: 5px 5px 0 var(--ink);
-  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
   transition: transform 0.25s ease-out;
-  transform-style: preserve-3d;
 }
 .in {
   height: 100%;
@@ -165,7 +163,7 @@
   font-stretch: 90%;
 }
 .top span {
-  font: 600 10px/1 var(--font-mono);
+  font: 600 11px/1 var(--font-mono);
   white-space: nowrap;
 }
 .card[data-rare] .top span::before {
@@ -176,14 +174,27 @@
   border: 2px solid var(--ink);
   border-radius: 3px;
   display: grid;
+  grid-template-rows: 1fr auto;
   place-items: center;
   font: 400 38px/1 var(--font-display);
   container-type: inline-size;
   white-space: pre-line;
   text-align: center;
-  min-height: 40px;
   position: relative;
-  overflow: hidden;
+  overflow: clip;
+}
+/* the finisher medal, hanging into the window from above */
+.medal {
+  position: absolute;
+  inset: 4px 0 auto;
+  width: 100%;
+  height: calc(100% - var(--caption, 24px) - 8px);
+  overflow: visible;
+  text-shadow: none;
+  -webkit-text-stroke: 0;
+}
+.art small {
+  grid-row: 2;
 }
 .card[data-type="ai"] .art {
   background: repeating-radial-gradient(circle at 30% 70%, var(--pink) 0 8px, #ff7cc3 8px 16px);
@@ -217,7 +228,7 @@
   justify-content: space-between;
   align-items: flex-end;
   gap: 6px;
-  font: 600 9px/1 var(--font-mono);
+  font: 600 10.5px/1 var(--font-mono);
   letter-spacing: 0.04em;
   border-top: 1px solid var(--ink);
   padding-top: 6px;
@@ -264,6 +275,10 @@
   .card:hover::after {
     opacity: 1;
   }
+  /* tilted only while hovered: a resting 3D transform draws the text slightly blurred */
+  .card:hover {
+    transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  }
 }
 /* entry wave (CardBinder): one foil sweep across the card */
 .card[data-shine]::after {
@@ -283,6 +298,50 @@
   100% {
     opacity: 0;
     background-position: 100% 50%;
+  }
+}
+
+/* wide: every card keeps room for three lines of text and the taller logo, so medals and footers line up in a row */
+@container (min-width: 800px) {
+  .move {
+    min-height: 63px;
+  }
+  .issuer {
+    min-height: 28px;
+  }
+}
+/* a pocket still waiting for its card */
+.pockets > li > .ghost {
+  display: block;
+  width: calc(var(--cw, min(250px, 100%)) * var(--cz, 1));
+  aspect-ratio: 63 / 90;
+  border: 3px dashed;
+  border-radius: 14px;
+  color: color-mix(in srgb, var(--ink) 34%, var(--paper));
+}
+/* small laptops, four narrow pockets: taller cards without the repeated exam code, so the medal keeps its size */
+@container (min-width: 800px) and (max-width: 1060px) {
+  .card,
+  .pockets > li > .ghost {
+    aspect-ratio: 63 / 106;
+  }
+  .move {
+    min-height: 47px;
+  }
+  .move b {
+    display: none;
+  }
+  .top {
+    min-height: 30px;
+  }
+  /* every caption gets two lines, passed down as a variable: .art is a container itself, so rules for what is inside
+     it never match here */
+  .art {
+    --caption: 35px;
+  }
+  /* "Microsoft Learn" stays on one line */
+  .foot {
+    letter-spacing: 0;
   }
 }
 
@@ -349,7 +408,11 @@
   }
   .page .card {
     transform: none;
-    transform-style: flat;
+    /* titles and names take two lines here: a taller card, without repeating the code the art already shows */
+    aspect-ratio: 63 / 100;
+  }
+  .move b {
+    display: none;
   }
   .pockets > li:nth-child(4n) {
     border-right: 2px solid var(--seam);
@@ -503,12 +566,19 @@ a.card:focus-visible {
   outline: 3px solid var(--acid);
   outline-offset: 3px;
 }
-.art small {
-  display: block;
-  font: 700 clamp(8.5px, 4.6cqi, 12px) / 1.15 var(--font-mono, monospace);
-  text-align: center;
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
-  margin-top: 2px;
-  padding: 0 4px 4px;
+/* a solid strip: the art's offset shadow and outline made text this small unreadable */
+.card .art small {
+  align-self: end;
+  width: 100%;
+  min-height: var(--caption, 0);
+  display: grid;
+  place-items: center;
+  font: 700 11px/1.2 var(--font-body);
+  font-stretch: 90%;
+  text-wrap: balance;
+  color: var(--paper);
+  background: var(--ink);
+  text-shadow: none;
+  -webkit-text-stroke: 0;
+  padding: 4px 5px;
 }

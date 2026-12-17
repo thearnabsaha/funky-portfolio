@@ -5,16 +5,16 @@ import { checkpoints, labels } from "@/config/sections";
 import { startRide } from "./engine/engine";
 import type { RideElements } from "./engine/types";
 import s from "./RideLayer.module.css";
-import art from "./riderArt.module.css";
+import art from "./runnerArt.module.css";
 
 type Part = Exclude<keyof RideElements, "railItems">;
 const PARTS: Part[] = [
-  "skater",
+  "runner",
   "fxCanvas",
   "rail",
   "track",
   "fill",
-  "pct",
+  "km",
   "thumb",
   "bubble",
   "hint",
@@ -25,7 +25,7 @@ const PARTS: Part[] = [
 ];
 
 /**
- * Decorative overlay: the rider (SVG, art added by the engine), effects canvas and the progress-bar scrollbar. It
+ * Decorative overlay: the runner (SVG, art added by the engine), effects canvas and the progress-bar scrollbar. It
  * server-renders (all of it starts hidden) and imports the engine statically, so the engine chunk is referenced from
  * the HTML and downloads in parallel with React instead of after hydration. The engine only touches the DOM in the
  * effect.
@@ -49,7 +49,7 @@ export default function RideLayer() {
   return (
     <div ref={rootRef} className={s.root}>
       <canvas data-ride="fxCanvas" className={s.fx} aria-hidden="true" />
-      <svg data-ride="skater" className={`${s.skater} ${art.art}`} aria-hidden="true" focusable="false" />
+      <svg data-ride="runner" className={`${s.runner} ${art.art}`} aria-hidden="true" focusable="false" />
       <div data-ride="banner" className={s.banner} aria-hidden="true">
         <span className={s.trophy}>{labels.finishTrophy}</span>
         <small data-ride="bannerNo" />
@@ -69,9 +69,7 @@ export default function RideLayer() {
             </li>
           ))}
         </ol>
-        <div className={s.readout}>
-          {labels.runReadout} <span data-ride="pct">0</span>%
-        </div>
+        <div data-ride="km" className={s.readout} />
         <button data-ride="toTop" className={s.toTop} type="button" aria-label={labels.backToStart.text}>
           <span aria-hidden="true">{labels.backToStart.icon}</span>
           <span className={s.toTopText}>{labels.backToStart.text}</span>
@@ -85,7 +83,7 @@ export default function RideLayer() {
         role="scrollbar"
         aria-orientation="vertical"
         aria-controls="main"
-        aria-label="Scroll position, drag the skater"
+        aria-label="Scroll position, drag the runner"
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={0}

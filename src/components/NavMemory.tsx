@@ -22,7 +22,9 @@ export default function NavMemory() {
       t = window.setTimeout(save, 120);
     };
     // Back/forward: the page we land on should resume where it was left
+    // (a pop while home is already showing is a project popup closing or a #hash step: nothing to resume)
     const onPop = () => {
+      if (window.location.pathname !== "/" || document.querySelector("[data-ride]")) return;
       try {
         sessionStorage.setItem("home-restore", "1");
       } catch {

@@ -2,13 +2,13 @@ import type Lenis from "lenis";
 
 /** Overlay elements rendered by RideLayer and handed to the engine. */
 export interface RideElements {
-  /** full-viewport overlay the rider art is drawn into */
-  skater: SVGSVGElement;
+  /** full-viewport overlay the runner art is drawn into */
+  runner: SVGSVGElement;
   fxCanvas: HTMLCanvasElement;
   rail: HTMLElement;
   track: HTMLElement;
   fill: HTMLElement;
-  pct: HTMLElement;
+  km: HTMLElement;
   thumb: HTMLElement;
   bubble: HTMLElement;
   hint: HTMLElement;

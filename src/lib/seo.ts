@@ -1,5 +1,5 @@
 import { site, publications } from "@/config/site";
-import { wheelGroups } from "@/config/content/stack";
+import { watchGroups } from "@/config/content/stack";
 import { certificates } from "@/config/content/certificates";
 import { experience } from "@/config/content/experience";
 import { projects } from "@/config/content/projects";
@@ -24,7 +24,7 @@ export function personJsonLd() {
     alumniOf: { "@type": "CollegeOrUniversity", name: site.education.school },
     homeLocation: { "@type": "Place", name: site.location },
     sameAs: site.socials.map((s) => s.href),
-    knowsAbout: wheelGroups.flatMap((g) => g.items.map((i) => i.name)),
+    knowsAbout: watchGroups.flatMap((g) => g.items.map((i) => i.name)),
     hasCredential: certificates.map((c) => ({
       "@type": "EducationalOccupationalCredential",
       name: c.name,
@@ -129,7 +129,7 @@ export function llmsFullTxt() {
     "Durometer rating: 99 = daily use at work, 92 = shipped in real projects, 84 = built with.",
     "",
   );
-  wheelGroups.forEach((g) => out.push(`- ${g.name}: ${g.items.map((i) => `${i.name} (${i.duro})`).join(", ")}`));
+  watchGroups.forEach((g) => out.push(`- ${g.name}: ${g.items.map((i) => `${i.name} (${i.level})`).join(", ")}`));
   out.push(
     "",
     "## Certificates",

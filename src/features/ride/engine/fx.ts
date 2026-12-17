@@ -3,7 +3,7 @@ import { clamp, rnd } from "./math";
 
 type Particle =
   | { k: "smoke"; x: number; y: number; vx: number; vy: number; r: number; g: number; life: number; max: number }
-  | { k: "spark" | "fw"; x: number; y: number; vx: number; vy: number; c: string; life: number; max: number }
+  | { k: "fw"; x: number; y: number; vx: number; vy: number; c: string; life: number; max: number }
   | {
       k: "conf";
       x: number;
@@ -34,7 +34,7 @@ type Particle =
       max: number;
     };
 
-/** 2D overlay: drift smoke, sparks, skid marks, speed lines, confetti and fireworks. */
+/** 2D overlay: dust, skid marks, speed lines, confetti and fireworks. */
 export function createFx(canvas: HTMLCanvasElement) {
   const ctx = canvas.getContext("2d")!;
   let parts: Particle[] = [];
@@ -62,18 +62,6 @@ export function createFx(canvas: HTMLCanvasElement) {
         g: rnd(40, 72) * sc,
         life: 0,
         max: rnd(0.7, 1.1),
-      });
-    },
-    spark(x: number, y: number, dir: number) {
-      parts.push({
-        k: "spark",
-        x,
-        y,
-        vx: -dir * rnd(90, 260),
-        vy: -rnd(70, 190),
-        life: 0,
-        max: rnd(0.3, 0.55),
-        c: Math.random() < 0.5 ? colors.acid : colors.pink,
       });
     },
     streak(
@@ -178,25 +166,20 @@ export function createFx(canvas: HTMLCanvasElement) {
             ctx.strokeStyle = colors.ink;
             ctx.stroke();
             break;
-          case "spark":
           case "fw": {
-            if (q.k === "spark") {
-              q.vy += 700 * dt;
-            } else {
-              q.vx *= 0.95;
-              q.vy = q.vy * 0.95 + 90 * dt;
-            }
+            q.vx *= 0.95;
+            q.vy = q.vy * 0.95 + 90 * dt;
             q.x += q.vx * dt;
             q.y += q.vy * dt;
-            const tail = q.k === "spark" ? 0.035 : 0.06;
+            const tail = 0.06;
             ctx.globalAlpha = 1 - f;
             ctx.beginPath();
             ctx.moveTo(q.x, q.y);
             ctx.lineTo(q.x - q.vx * tail, q.y - q.vy * tail);
-            ctx.lineWidth = q.k === "spark" ? 5 : 6;
+            ctx.lineWidth = 6;
             ctx.strokeStyle = colors.ink;
             ctx.stroke();
-            ctx.lineWidth = q.k === "spark" ? 2.5 : 3;
+            ctx.lineWidth = 3;
             ctx.strokeStyle = q.c;
             ctx.stroke();
             break;
