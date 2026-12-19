@@ -12,7 +12,7 @@ export function rideBootScript(): string {
   const deepLinks = JSON.stringify(checkpoints.slice(1).map((c) => c.id));
   return `(function(d){try{
 var n=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0],t=n&&n.type;
-if(t==="reload"&&location.pathname==="/"){history.scrollRestoration="manual";if(location.hash)history.replaceState(history.state,"",location.pathname+location.search);scrollTo(0,0)}
+if(t==="reload"&&location.pathname==="/"){history.scrollRestoration="manual";try{sessionStorage.setItem("home-restore","0")}catch(e){}if(location.hash)history.replaceState(history.state,"",location.pathname+location.search);d.dataset.reloaded="";scrollTo(0,0)}
 if(t==="back_forward"||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
 if(${deepLinks}.indexOf(decodeURIComponent(location.hash.slice(1)))>-1)return;
 d.dataset.introWait="";

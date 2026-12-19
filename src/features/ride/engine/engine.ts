@@ -39,6 +39,7 @@ function readResume(): number | null {
     const flag = sessionStorage.getItem("home-restore");
     const y = sessionStorage.getItem("home-y");
     sessionStorage.setItem("home-restore", "0");
+    if (nav === "reload") return null;
     if (y !== null && (flag === "1" || nav === "back_forward")) return Math.max(0, Number(y) || 0);
   } catch {
     /* storage blocked: no restore */
@@ -82,7 +83,10 @@ export function startRide(els: RideElements): () => void {
   // the boot script hid the name before first paint; take over (same task, so no frame shows it), or, if it
   // already gave up waiting and showed the name, skip the intro rather than hide it again
   const late = root.dataset.introLate !== undefined;
+  const navType = (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined)?.type;
+  const isReload = navType === "reload" || root.dataset.reloaded !== undefined;
   delete root.dataset.introWait;
+  delete root.dataset.reloaded;
   const resume = readResume();
   // opened on a checkpoint (#projects…): skip the intro and start on the rail
   const deepLink = rail.cps.slice(1).find((c) => c.id === decodeURIComponent(window.location.hash.slice(1)));
@@ -161,6 +165,18 @@ export function startRide(els: RideElements): () => void {
     requestAnimationFrame(land);
     document.fonts.ready.then(land);
     if (resume != null) [250, 700, 1500].forEach((ms) => landTimers.push(window.setTimeout(land, ms)));
+  } else if (isReload) {
+    // iOS Safari often restores the pre-reload scroll position after <head> (on layout, pageshow or load),
+    // ignoring bootScript's scrollTo(0, 0). Re-pin to the start line until the visitor touches the page.
+    touchEvents.forEach((t) => window.addEventListener(t, touch, { once: true, passive: true }));
+    const resetTop = () => {
+      if (!touched && window.scrollY > 1) placeAt(0);
+    };
+    placeAt(0);
+    requestAnimationFrame(resetTop);
+    document.fonts.ready.then(resetTop);
+    window.addEventListener("pageshow", resetTop, { once: true });
+    [50, 150, 350].forEach((ms) => landTimers.push(window.setTimeout(resetTop, ms)));
   }
   const onHashChange = () => stunt.navigate(decodeURIComponent(window.location.hash.slice(1)) || rail.cps[0].id);
   window.addEventListener("hashchange", onHashChange);
@@ -253,6 +269,7 @@ export function startRide(els: RideElements): () => void {
     fx.resize();
     ctx.lenis?.resize();
   };
+  onResize();
   window.addEventListener("resize", onResize);
   window.addEventListener("load", onResize);
   const measureLater = window.setTimeout(onResize, 800);

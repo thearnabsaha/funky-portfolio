@@ -33,9 +33,9 @@ export function createStunt(ctx: RideContext, rail: Rail, hooks: { finishIntro: 
     if (ctx.lenis) {
       if (on) ctx.lenis.stop();
       else ctx.lenis.start();
-    } else ctx.root.style.overflow = on ? "hidden" : "";
+    }
   }
-  function play(to: 0 | 1, after?: () => void) {
+  function play(to: 0 | 1, after?: () => void, holdScroll = true) {
     Object.assign(s, {
       mode: to ? "toRail" : "toHero",
       from: s.t,
@@ -45,7 +45,7 @@ export function createStunt(ctx: RideContext, rail: Rail, hooks: { finishIntro: 
       after: after ?? null,
       dur: to ? M.toRail : M.toHero,
     });
-    lock(true);
+    if (holdScroll) lock(true);
   }
   let glideRaf = 0;
   function glide(top: number, ms: number, done: () => void) {
@@ -162,10 +162,15 @@ export function createStunt(ctx: RideContext, rail: Rail, hooks: { finishIntro: 
     listen(
       "touchstart",
       (e) => {
-        ty = e.touches[0].clientY;
+        ty = e.touches.length === 1 ? e.touches[0].clientY : null;
       },
       { passive: true },
     );
+    const clearTouch = () => {
+      ty = null;
+    };
+    listen("touchend", clearTouch, { passive: true });
+    listen("touchcancel", clearTouch, { passive: true });
     /* A touchmove listener that can preventDefault() makes the browser wait for the page's JS before it scrolls: on a
      * phone that is the difference between smooth and glitchy. This one is only needed where a swipe can start the
      * stunt (on the hero), hold the scroll while it plays, or pull back to the top (at the first section), so it is
@@ -173,19 +178,29 @@ export function createStunt(ctx: RideContext, rail: Rail, hooks: { finishIntro: 
     const onTouchMove = (e: TouchEvent) => {
       if (document.documentElement.hasAttribute("data-modal")) return;
       if (s.locked) {
-        e.preventDefault();
+        if (e.cancelable) e.preventDefault();
         return;
       }
-      if (ty === null || dragging()) return;
+      if (ty === null || dragging() || e.touches.length !== 1) return;
       const d = ty - e.touches[0].clientY;
-      if (s.mode === "hero" && d > G.touchIntent) {
-        e.preventDefault();
-        ty = null;
-        goDown();
-      } else if (s.mode === "rail" && d < -G.touchIntent && atFirstSection()) {
-        e.preventDefault();
-        ty = null;
-        goHome();
+      // On iOS Safari, preventDefault() must fire on the first downward touchmove or Safari commits the gesture
+      // to native scrolling and ignores preventDefault() on later events. Leaving d <= 0 alone keeps pull-to-refresh.
+      if (s.mode === "hero" && d > 2) {
+        if (e.cancelable) e.preventDefault();
+        if (d > G.touchIntent) {
+          ty = null;
+          if (e.cancelable) goDown();
+          else {
+            hooks.finishIntro();
+            play(1, release, false);
+          }
+        }
+      } else if (s.mode === "rail" && d < -2 && atFirstSection()) {
+        if (e.cancelable) e.preventDefault();
+        if (d < -G.touchIntent) {
+          ty = null;
+          goHome();
+        }
       }
     };
     const moveOpts = { passive: false } as const;
@@ -253,9 +268,12 @@ export function createStunt(ctx: RideContext, rail: Rail, hooks: { finishIntro: 
         f?.();
       }
     } else if (!s.locked && !s.gliding) {
-      // arrived some other way: rail dragged to the top, a link, native keys
-      if (s.mode === "rail" && y < 2 && !dragging()) play(0, release);
-      else if (s.mode === "hero" && y > h * 0.5) play(1, release);
+      // arrived some other way: rail dragged to the top, a link, native scroll or keys
+      if (s.mode === "rail" && y < 2 && !dragging()) play(0, release, false);
+      else if (s.mode === "hero" && y > Math.min(h * 0.2, 140)) {
+        hooks.finishIntro();
+        play(1, release, false);
+      }
     }
     return s.t;
   }
